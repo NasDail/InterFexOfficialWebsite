@@ -1,131 +1,92 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="dns-prefetch" href="https://jkpuvzbnhfrtvfogcqsx.supabase.co">
     <link rel="icon" type="image/png" href="/InterFexOfficialWebsite/favicon-96x96.png" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="/InterFexOfficialWebsite/favicon.svg" />
     <link rel="shortcut icon" href="/InterFexOfficialWebsite/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/InterFexOfficialWebsite/apple-touch-icon.png" />
-    <link rel="manifest" href="/InterFexOfficialWebsite/site.webmanifest" />
-    <meta name="apple-mobile-web-app-title" content="InterFexWebsite" />
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>InterFex Games</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800;14..32,900&family=Orbitron:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600;14..32,700;14..32,800&family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        body {
-            background: #08080c;
-            color: #e0e0e0;
-            font-family: 'Inter', 'Noto Sans JP', sans-serif;
-            overflow-x: hidden;
-            line-height: 1.5;
-            -webkit-font-smoothing: antialiased;
-        }
+        :root { color-scheme: dark; }
+        html, body { background: #08080c; color: #e0e0e0; font-family: 'Inter', sans-serif; }
+        body { overflow-x: hidden; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+        img { display: block; }
 
         /* ===== ПРЕЛОАДЕР ===== */
-        .loader {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: #000; z-index: 99999;
-            display: flex; justify-content: center; align-items: center;
-            transition: opacity 0.4s, visibility 0.4s;
+        #loader {
+            position: fixed; inset: 0; background: #000; z-index: 99999;
+            display: flex; align-items: center; justify-content: center;
+            transition: opacity 0.35s, visibility 0.35s;
         }
-        .loader.hide { opacity: 0; visibility: hidden; }
+        #loader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
         .loader-spinner {
-            width: 60px; height: 60px;
-            border: 4px solid rgba(255,0,51,0.2);
-            border-top-color: #ff0033;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
+            width: 60px; height: 60px; border: 4px solid rgba(255,0,51,0.2);
+            border-top-color: #ff0033; border-radius: 50%;
+            animation: spin 0.9s linear infinite;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
 
         /* ===== COOKIE ===== */
         .cookie-consent {
             position: fixed; bottom: 0; left: 0; right: 0;
-            background: rgba(10,10,20,0.97);
-            border-top: 2px solid #ff0033;
-            padding: 1.2rem; z-index: 10000;
-            transform: translateY(100%);
-            transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            background: rgba(10,10,20,0.97); border-top: 2px solid #ff0033;
+            padding: 1rem; z-index: 10000;
+            transform: translateY(100%); transition: transform 0.35s;
             text-align: center;
         }
         .cookie-consent.active { transform: translateY(0); }
-        .cookie-consent p { margin-bottom: 12px; font-size: 0.9rem; color: #ccc; }
-        .cookie-btn {
-            background: linear-gradient(135deg, #ff0033, #0033ff);
-            color: white; border: none; padding: 10px 30px; border-radius: 40px;
-            cursor: pointer; font-weight: 700; font-size: 0.9rem;
-            transition: transform 0.15s, box-shadow 0.15s;
-            box-shadow: 0 0 20px rgba(255,0,51,0.4);
-        }
-        .cookie-btn:hover { transform: scale(1.04); box-shadow: 0 0 30px rgba(255,0,51,0.6); }
+        .cookie-consent p { margin-bottom: 10px; font-size: 0.88rem; color: #ccc; }
 
         /* ===== LIGHTBOX ===== */
         .lightbox {
-            display: none; position: fixed; top: 0; left: 0;
-            width: 100%; height: 100%;
-            background: rgba(0,0,0,0.97); z-index: 10001;
-            justify-content: center; align-items: center; cursor: pointer;
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.97);
+            z-index: 10001; align-items: center; justify-content: center; cursor: pointer;
         }
         .lightbox.active { display: flex; }
-        .lightbox img {
-            max-width: 92%; max-height: 92%;
-            border: 3px solid #ff0033; border-radius: 16px;
-            box-shadow: 0 0 60px rgba(255,0,51,0.4);
-        }
+        .lightbox img { max-width: 92%; max-height: 92%; border: 3px solid #ff0033; border-radius: 16px; }
 
         /* ===== ФОН (оптимизировано) ===== */
         .glow-bg {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            z-index: -2;
-            background: radial-gradient(circle at 15% 20%, #0d0000, #000000 70%);
+            position: fixed; inset: 0; z-index: -2;
+            background: radial-gradient(circle at 15% 20%, #0d0000, #000 70%);
         }
         .glow-bg::before {
-            content: ''; position: absolute;
-            width: 200%; height: 200%; top: -50%; left: -50%;
+            content: ''; position: absolute; inset: -50%;
             background: repeating-linear-gradient(45deg,
-                rgba(255,0,51,0.04) 0px, rgba(255,0,51,0.04) 2px,
+                rgba(255,0,51,0.04) 0, rgba(255,0,51,0.04) 2px,
                 rgba(0,51,255,0.02) 2px, rgba(0,51,255,0.02) 10px);
-            animation: shiftBg 25s linear infinite;
-            will-change: transform;
+            animation: shiftBg 25s linear infinite; will-change: transform;
         }
-        @keyframes shiftBg { 0% { transform: translate(0,0); } 100% { transform: translate(40px,40px); } }
+        @keyframes shiftBg { to { transform: translate(40px, 40px); } }
 
-        /* Floating neon — 3 элемента, radial-gradient вместо blur */
         .floating-neon {
-            position: fixed; pointer-events: none; z-index: -1;
-            border-radius: 50%;
-            animation: float 22s infinite alternate;
-            will-change: transform;
+            position: fixed; border-radius: 50%; pointer-events: none; z-index: -1;
+            animation: float 22s infinite alternate; will-change: transform;
         }
-        .floating-neon:nth-child(1) {
-            width: 550px; height: 550px;
-            background: radial-gradient(circle, rgba(255,0,51,0.13) 0%, transparent 70%);
-            top: 5%; left: -12%; animation-duration: 20s;
-        }
-        .floating-neon:nth-child(2) {
-            width: 650px; height: 650px;
-            background: radial-gradient(circle, rgba(0,51,255,0.13) 0%, transparent 70%);
-            bottom: -12%; right: -12%; animation-duration: 28s;
-        }
-        .floating-neon:nth-child(3) {
-            width: 400px; height: 400px;
-            background: radial-gradient(circle, rgba(255,0,255,0.08) 0%, transparent 70%);
-            top: 45%; left: 65%; animation-duration: 24s;
-        }
-        @keyframes float {
-            0% { transform: translate(0, 0) scale(1); }
-            100% { transform: translate(90px, -90px) scale(1.35); }
-        }
+        .floating-neon:nth-child(1) { width: 550px; height: 550px;
+            background: radial-gradient(circle, rgba(255,0,51,0.13), transparent 70%);
+            top: 5%; left: -12%; animation-duration: 20s; }
+        .floating-neon:nth-child(2) { width: 650px; height: 650px;
+            background: radial-gradient(circle, rgba(0,51,255,0.13), transparent 70%);
+            bottom: -12%; right: -12%; animation-duration: 28s; }
+        .floating-neon:nth-child(3) { width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(255,0,255,0.08), transparent 70%);
+            top: 45%; left: 65%; animation-duration: 24s; }
+        @keyframes float { to { transform: translate(90px, -90px) scale(1.35); } }
 
-        /* Scan-line — анимация через transform */
         .scan-line {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            pointer-events: none; z-index: 999; overflow: hidden; opacity: 0.3;
+            position: fixed; inset: 0; pointer-events: none; z-index: 999;
+            overflow: hidden; opacity: 0.3;
         }
         .scan-line::before {
             content: ''; position: absolute; top: -32px; left: 0;
@@ -133,116 +94,121 @@
             background: repeating-linear-gradient(to bottom,
                 transparent 0, transparent 2px,
                 rgba(255,0,0,0.025) 2px, rgba(255,0,0,0.025) 4px);
-            animation: scanMove 6s linear infinite;
-            will-change: transform;
+            animation: scanMove 6s linear infinite; will-change: transform;
         }
-        @keyframes scanMove { 0% { transform: translateY(0); } 100% { transform: translateY(32px); } }
+        @keyframes scanMove { to { transform: translateY(32px); } }
 
         .container { max-width: 1380px; margin: 0 auto; padding: 0 2rem; }
 
-        /* ===== НАВИГАЦИЯ ===== */
+        /* ===== NAVBAR ===== */
         .navbar {
             display: flex; justify-content: space-between; align-items: center;
             padding: 1rem 0; flex-wrap: wrap;
             border-bottom: 2px solid rgba(255,0,51,0.35);
             background: rgba(6,6,12,0.92);
-            backdrop-filter: blur(10px);
             position: sticky; top: 0; z-index: 1000;
         }
-        .logo-area { display: flex; align-items: center; gap: 0.8rem; cursor: pointer; }
         .logo-text {
             font-family: 'Orbitron', monospace; font-weight: 900; font-size: 1.9rem;
-            letter-spacing: 5px;
+            letter-spacing: 5px; cursor: pointer;
             background: linear-gradient(135deg, #fff 30%, #ff0033);
             -webkit-background-clip: text; background-clip: text; color: transparent;
         }
         .nav-links { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; }
         .nav-btn {
             background: none; border: none; color: #bbb;
-            padding: 0.65rem 1.2rem; font-weight: 600; font-size: 0.85rem;
-            transition: color 0.2s, background 0.2s, transform 0.2s;
-            display: flex; align-items: center; gap: 7px;
-            border-radius: 40px; cursor: pointer;
-            font-family: inherit; letter-spacing: 0.5px;
+            padding: 0.6rem 1.1rem; font-weight: 600; font-size: 0.82rem;
+            display: inline-flex; align-items: center; gap: 7px;
+            border-radius: 40px; cursor: pointer; font-family: inherit;
+            transition: color 0.15s, background 0.15s, transform 0.15s;
         }
         .nav-btn:hover { color: #ff0033; background: rgba(255,0,51,0.12); transform: translateY(-2px); }
-        .nav-btn.active {
-            color: #ff0033; background: rgba(255,0,51,0.18);
-            border: 1px solid rgba(255,0,51,0.45);
-        }
+        .nav-btn.active { color: #ff0033; background: rgba(255,0,51,0.18); border: 1px solid rgba(255,0,51,0.45); }
         .nav-btn.dev-btn { color: #00ff88; }
         .nav-btn.dev-btn:hover { background: rgba(0,255,136,0.12); color: #00ff88; }
-        .nav-btn.dev-btn.active { border-color: rgba(0,255,136,0.45); }
 
         .user-panel {
-            display: flex; align-items: center; gap: 0.8rem;
-            margin-left: 0.8rem; padding-left: 0.8rem;
+            display: flex; align-items: center; gap: 0.7rem;
+            margin-left: 0.7rem; padding-left: 0.7rem;
             border-left: 1px solid rgba(255,0,51,0.35);
         }
-        .user-greeting { color: #ff0033; font-size: 0.8rem; font-weight: 600; }
-        .user-avatar {
-            width: 38px; height: 38px;
+        .user-greeting { color: #ff0033; font-size: 0.78rem; font-weight: 600; }
+        .user-avatar-nav {
+            width: 38px; height: 38px; border-radius: 50%;
             background: linear-gradient(135deg, #ff0033, #0033ff);
-            border-radius: 50%; display: flex; align-items: center; justify-content: center;
-            cursor: pointer; transition: transform 0.2s;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: transform 0.15s; overflow: hidden;
             border: 1px solid rgba(255,255,255,0.2);
+            font-size: 0.85rem; font-weight: 800; color: #fff;
         }
-        .user-avatar:hover { transform: scale(1.12); }
+        .user-avatar-nav img { width: 100%; height: 100%; object-fit: cover; }
+        .user-avatar-nav:hover { transform: scale(1.1); }
         .logout-btn {
             background: none; border: 1px solid rgba(255,255,255,0.25);
-            color: #bbb; padding: 0.35rem 0.9rem; border-radius: 25px;
-            cursor: pointer; font-size: 0.7rem; transition: background 0.2s, border-color 0.2s, color 0.2s;
+            color: #bbb; padding: 0.3rem 0.85rem; border-radius: 25px;
+            cursor: pointer; font-size: 0.68rem; transition: all 0.15s;
         }
         .logout-btn:hover { background: rgba(255,0,51,0.25); border-color: #ff0033; color: #ff0033; }
 
-        /* ===== МОДАЛКИ ===== */
+        /* ===== MODALS ===== */
         .modal {
-            display: none; position: fixed; top: 0; left: 0;
-            width: 100%; height: 100%;
-            background: rgba(0,0,0,0.98);
-            z-index: 2000; justify-content: center; align-items: center;
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.97); z-index: 2000;
+            align-items: center; justify-content: center; padding: 1rem;
         }
-        .modal.active { display: flex; animation: fadeInModal 0.25s ease; }
-        @keyframes fadeInModal { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+        .modal.active { display: flex; animation: fadeInModal 0.2s ease; }
+        @keyframes fadeInModal { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
         .modal-content {
             background: rgba(10,10,22,0.98);
-            border: 2px solid #ff0033; border-radius: 28px;
-            padding: 2rem; width: 92%; max-width: 480px;
-            text-align: center; box-shadow: 0 0 60px rgba(255,0,51,0.35);
+            border: 2px solid #ff0033; border-radius: 24px;
+            padding: 1.8rem; width: 100%; max-width: 480px;
+            text-align: center; box-shadow: 0 0 40px rgba(255,0,51,0.3);
             max-height: 92vh; overflow-y: auto;
+            contain: layout style;
         }
-        .modal-content.admin-content { max-width: 820px; text-align: left; padding: 1.5rem; }
+        .modal-content.admin-content { max-width: 880px; text-align: left; padding: 1.4rem; }
+        .modal-content.profile-content { max-width: 560px; text-align: left; padding: 1.6rem; }
         .modal-content h2 {
-            margin-bottom: 1.2rem; color: #ff0033;
-            font-family: 'Orbitron', monospace; font-size: 1.4rem;
+            margin-bottom: 1rem; color: #ff0033;
+            font-family: 'Orbitron', monospace; font-size: 1.3rem;
+            text-align: center;
         }
         .modal-content input, .modal-content textarea, .modal-content select {
-            width: 100%; padding: 0.85rem; margin: 0.4rem 0;
+            width: 100%; padding: 0.75rem; margin: 0.35rem 0;
             background: rgba(0,0,0,0.85);
             border: 1px solid rgba(255,0,51,0.35);
-            border-radius: 14px; color: #fff; font-size: 0.92rem;
-            transition: border-color 0.2s; font-family: inherit;
+            border-radius: 12px; color: #fff; font-size: 0.9rem;
+            font-family: inherit; transition: border-color 0.15s;
         }
-        .modal-content textarea { resize: vertical; min-height: 70px; }
+        .modal-content textarea { resize: vertical; min-height: 60px; }
         .modal-content input:focus, .modal-content textarea:focus {
             border-color: #ff0033; outline: none;
         }
         .modal-content button {
-            width: 100%; padding: 0.85rem; margin-top: 0.7rem;
+            width: 100%; padding: 0.8rem; margin-top: 0.6rem;
             background: linear-gradient(135deg, #ff0033, #0033ff);
-            border: none; border-radius: 50px; color: #fff;
-            font-weight: bold; cursor: pointer; font-size: 0.92rem;
-            transition: transform 0.15s;
+            border: none; border-radius: 40px; color: #fff;
+            font-weight: bold; cursor: pointer; font-size: 0.9rem;
+            font-family: inherit; transition: transform 0.15s;
         }
         .modal-content button:hover { transform: scale(1.02); }
         .modal-content button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-        .switch-form { margin-top: 0.8rem; color: #aaa; cursor: pointer; transition: color 0.2s; font-size: 0.85rem; text-align: center; }
+        .modal-content button.danger {
+            background: linear-gradient(135deg, #ff0033, #a00020);
+        }
+        .modal-content button.ghost {
+            background: rgba(255,255,255,0.08); color: #ccc;
+        }
+        .switch-form {
+            margin-top: 0.7rem; color: #aaa; cursor: pointer;
+            transition: color 0.15s; font-size: 0.82rem; text-align: center;
+        }
         .switch-form:hover { color: #ff0033; }
-        .error-msg { color: #ff6666; font-size: 0.8rem; margin: 0.4rem 0; min-height: 1.1rem; }
+        .error-msg { color: #ff6666; font-size: 0.78rem; margin: 0.3rem 0; min-height: 1rem; }
+        .success-msg { color: #00ff88; font-size: 0.78rem; margin: 0.3rem 0; }
         .checkbox-row {
             display: flex; align-items: flex-start; gap: 10px;
-            text-align: left; margin: 0.7rem 0;
-            font-size: 0.8rem; color: #aaa;
+            text-align: left; margin: 0.6rem 0; font-size: 0.8rem; color: #aaa;
         }
         .checkbox-row input[type="checkbox"] {
             width: 18px; height: 18px; margin-top: 2px;
@@ -250,383 +216,443 @@
         }
         .checkbox-row a { color: #ff0033; text-decoration: underline; cursor: pointer; }
 
-        /* ===== АДМИН-ПАНЕЛЬ ===== */
+        /* ===== PROFILE ===== */
+        .profile-header {
+            display: flex; align-items: center; gap: 1rem;
+            padding-bottom: 1rem; border-bottom: 1px solid rgba(255,0,51,0.25);
+        }
+        .profile-avatar {
+            width: 80px; height: 80px; border-radius: 50%;
+            background: linear-gradient(135deg, #ff0033, #0033ff);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2rem; font-weight: 800; color: #fff;
+            cursor: pointer; position: relative; overflow: hidden;
+            border: 2px solid rgba(255,0,51,0.4); flex-shrink: 0;
+            transition: border-color 0.15s;
+        }
+        .profile-avatar:hover { border-color: #ff0033; }
+        .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .profile-avatar::after {
+            content: '📷'; position: absolute; bottom: 0; right: 0;
+            background: rgba(0,0,0,0.75); width: 24px; height: 24px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; font-size: 0.75rem;
+        }
+        .profile-header-info h3 { font-size: 1.1rem; color: #fff; margin-bottom: 2px; }
+        .profile-header-info p { font-size: 0.78rem; color: #888; }
+
+        .profile-section {
+            margin-top: 1rem; padding-top: 0.9rem;
+            border-top: 1px solid rgba(255,0,51,0.2);
+        }
+        .profile-section:first-of-type { border-top: none; }
+        .profile-section-title {
+            font-size: 0.8rem; color: #ff0033; font-weight: 700;
+            margin-bottom: 0.5rem; letter-spacing: 0.5px;
+        }
+        .profile-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0.5rem 0; font-size: 0.82rem;
+        }
+        .profile-row span:first-child { color: #999; }
+        .profile-row span:last-child { color: #e0e0e0; font-weight: 600; }
+        .profile-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.4rem; }
+        .profile-actions button {
+            width: auto; padding: 0.5rem 1rem; font-size: 0.78rem;
+            margin: 0; flex: 1; min-width: 100px;
+        }
+        .toggle-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0.5rem 0; font-size: 0.82rem;
+        }
+        .toggle-switch {
+            width: 44px; height: 24px; background: rgba(255,255,255,0.15);
+            border-radius: 12px; position: relative; cursor: pointer;
+            transition: background 0.2s; flex-shrink: 0;
+        }
+        .toggle-switch::after {
+            content: ''; position: absolute; top: 2px; left: 2px;
+            width: 20px; height: 20px; background: #fff;
+            border-radius: 50%; transition: transform 0.2s;
+        }
+        .toggle-switch.active { background: #ff0033; }
+        .toggle-switch.active::after { transform: translateX(20px); }
+
+        /* ===== ADMIN ===== */
         .admin-stats {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
-            gap: 0.6rem; margin-bottom: 1rem;
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(85px, 1fr));
+            gap: 0.5rem; margin-bottom: 0.9rem;
         }
         .admin-stat {
             background: rgba(255,0,51,0.08);
             border: 1px solid rgba(255,0,51,0.2);
-            border-radius: 12px; padding: 0.6rem; text-align: center;
+            border-radius: 10px; padding: 0.5rem; text-align: center;
+            contain: content;
         }
-        .admin-stat-num { font-size: 1.4rem; font-weight: 800; color: #ff0033; font-family: 'Orbitron', monospace; }
-        .admin-stat-lbl { font-size: 0.65rem; color: #888; margin-top: 2px; letter-spacing: 0.5px; }
+        .admin-stat-num { font-size: 1.25rem; font-weight: 800; color: #ff0033;
+            font-family: 'Orbitron', monospace; line-height: 1; }
+        .admin-stat-lbl { font-size: 0.6rem; color: #888; margin-top: 3px; letter-spacing: 0.4px; }
 
         .admin-search {
-            width: 100%; padding: 0.6rem 0.9rem !important;
+            width: 100%; padding: 0.55rem 0.9rem !important;
             background: rgba(0,0,0,0.7) !important;
             border: 1px solid rgba(255,255,255,0.1) !important;
-            border-radius: 30px !important; font-size: 0.82rem !important;
-            margin: 0.5rem 0 !important; color: #fff;
+            border-radius: 30px !important; font-size: 0.8rem !important;
+            margin: 0.4rem 0 0.6rem !important; color: #fff;
         }
 
         .admin-tabs {
-            display: flex; gap: 0.35rem; flex-wrap: wrap;
-            margin-bottom: 0.9rem; padding-bottom: 0.7rem;
+            display: flex; gap: 0.3rem; flex-wrap: wrap;
+            margin-bottom: 0.8rem; padding-bottom: 0.6rem;
             border-bottom: 1px solid rgba(255,0,51,0.25);
         }
         .admin-tab {
             background: rgba(255,255,255,0.05);
             border: 1px solid rgba(255,255,255,0.1);
-            color: #aaa; padding: 0.45rem 0.9rem; border-radius: 30px;
-            cursor: pointer; font-size: 0.75rem; font-weight: 600;
-            transition: all 0.2s; width: auto; margin-top: 0;
+            color: #aaa; padding: 0.4rem 0.85rem; border-radius: 30px;
+            cursor: pointer; font-size: 0.72rem; font-weight: 600;
+            transition: all 0.15s; width: auto; margin-top: 0;
         }
         .admin-tab:hover { background: rgba(255,0,51,0.1); color: #ff0033; }
-        .admin-tab.active {
-            background: rgba(255,0,51,0.2); color: #ff0033;
-            border-color: #ff0033;
-        }
+        .admin-tab.active { background: rgba(255,0,51,0.2); color: #ff0033; border-color: #ff0033; }
         .admin-tab-content { display: none; }
-        .admin-tab-content.active { display: block; animation: pageFadeIn 0.25s ease; }
+        .admin-tab-content.active { display: block; animation: pageFadeIn 0.2s ease; }
 
         .admin-add-btn {
             background: rgba(0,255,136,0.12); color: #00ff88;
             border: 1px dashed rgba(0,255,136,0.4);
-            padding: 0.55rem 1.1rem; border-radius: 30px;
-            cursor: pointer; font-size: 0.8rem; font-weight: 600;
-            width: auto; margin: 0 0 0.8rem 0; transition: background 0.2s;
+            padding: 0.5rem 1rem; border-radius: 30px;
+            cursor: pointer; font-size: 0.76rem; font-weight: 600;
+            width: auto; margin: 0 0 0.7rem 0; transition: background 0.15s;
         }
         .admin-add-btn:hover { background: rgba(0,255,136,0.2); }
 
         .admin-form {
             background: rgba(0,0,0,0.6);
             border: 1px solid rgba(255,0,51,0.3);
-            border-radius: 14px; padding: 0.9rem; margin-bottom: 0.8rem;
+            border-radius: 12px; padding: 0.8rem; margin-bottom: 0.7rem;
         }
         .admin-form input, .admin-form textarea, .admin-form select {
-            width: 100%; padding: 0.55rem;
+            width: 100%; padding: 0.5rem;
             background: rgba(0,0,0,0.8);
             border: 1px solid rgba(255,0,51,0.3);
-            border-radius: 9px; color: #fff;
-            font-size: 0.82rem; margin-bottom: 0.45rem;
+            border-radius: 8px; color: #fff;
+            font-size: 0.8rem; margin-bottom: 0.4rem;
             font-family: inherit;
         }
         .admin-form button {
-            width: auto; padding: 0.45rem 1.1rem;
-            margin: 0.25rem 0.25rem 0 0; font-size: 0.78rem;
+            width: auto; padding: 0.4rem 1rem;
+            margin: 0.2rem 0.2rem 0 0; font-size: 0.75rem;
         }
         .admin-form .cancel-btn { background: rgba(255,255,255,0.1); color: #aaa; }
-        .admin-form .cancel-btn:hover { background: rgba(255,255,255,0.2); }
 
-        .admin-list { display: flex; flex-direction: column; gap: 0.5rem; }
+        .admin-list { display: flex; flex-direction: column; gap: 0.4rem; }
         .admin-item {
             background: rgba(0,0,0,0.5);
             border: 1px solid rgba(255,0,51,0.2);
-            border-radius: 11px; padding: 0.7rem 0.9rem;
+            border-radius: 10px; padding: 0.6rem 0.85rem;
             display: flex; justify-content: space-between;
-            align-items: center; gap: 0.7rem;
-            transition: border-color 0.2s;
-            contain: content;
+            align-items: center; gap: 0.6rem;
+            transition: border-color 0.15s; contain: content;
         }
         .admin-item:hover { border-color: rgba(255,0,51,0.5); }
         .admin-item.hidden-item { opacity: 0.55; border-style: dashed; }
         .admin-item-info { flex: 1; min-width: 0; }
-        .admin-item-title { font-size: 0.85rem; font-weight: 700; color: #fff; margin-bottom: 2px; }
-        .admin-item-sub { font-size: 0.7rem; color: #888; }
-        .admin-item-actions { display: flex; gap: 0.35rem; flex-shrink: 0; }
+        .admin-item-title { font-size: 0.83rem; font-weight: 700; color: #fff; margin-bottom: 2px;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .admin-item-sub { font-size: 0.68rem; color: #888; }
+        .admin-item-actions { display: flex; gap: 0.3rem; flex-shrink: 0; }
         .admin-icon-btn {
-            width: 32px; height: 32px; border-radius: 8px;
+            width: 30px; height: 30px; border-radius: 7px;
             border: 1px solid rgba(255,255,255,0.15);
             background: rgba(255,255,255,0.05);
-            color: #aaa; cursor: pointer; font-size: 0.72rem;
+            color: #aaa; cursor: pointer; font-size: 0.7rem;
             transition: all 0.15s; margin: 0; padding: 0;
             display: flex; align-items: center; justify-content: center;
         }
         .admin-icon-btn:hover { transform: scale(1.08); }
         .admin-icon-btn.edit:hover { background: rgba(0,51,255,0.3); border-color: #0033ff; color: #fff; }
         .admin-icon-btn.delete:hover { background: rgba(255,0,51,0.3); border-color: #ff0033; color: #fff; }
-        .admin-icon-btn.wide { width: auto; padding: 0 0.7rem; font-weight: 600; font-size: 0.7rem; }
+        .admin-icon-btn.wide { width: auto; padding: 0 0.65rem; font-weight: 600; font-size: 0.68rem; }
+        .admin-icon-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
         .admin-user-item {
             display: flex; justify-content: space-between;
-            align-items: center; gap: 0.7rem;
-            padding: 0.65rem 0.9rem;
+            align-items: center; gap: 0.6rem;
+            padding: 0.6rem 0.85rem;
             background: rgba(0,0,0,0.5);
             border: 1px solid rgba(255,0,51,0.2);
-            border-radius: 11px; margin-bottom: 0.45rem;
+            border-radius: 10px; margin-bottom: 0.4rem;
             contain: content;
         }
         .admin-user-item.banned { opacity: 0.6; border-color: rgba(255,0,51,0.5); }
-        .admin-user-name { font-size: 0.85rem; font-weight: 700; color: #fff; }
-        .admin-user-email { font-size: 0.68rem; color: #888; }
-        .admin-user-meta { font-size: 0.62rem; color: #666; margin-top: 2px; }
-        .admin-user-actions { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+        .admin-user-item.owner-row { border-color: #ffd700; background: rgba(255,215,0,0.05); }
+        .admin-user-name { font-size: 0.83rem; font-weight: 700; color: #fff;
+            display: flex; align-items: center; gap: 0.3rem; flex-wrap: wrap; }
+        .admin-user-email { font-size: 0.66rem; color: #888; }
+        .admin-user-meta { font-size: 0.6rem; color: #666; margin-top: 2px; }
+        .admin-user-avatar {
+            width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+            background: linear-gradient(135deg, #ff0033, #0033ff);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; color: #fff; font-size: 0.85rem; overflow: hidden;
+        }
+        .admin-user-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .admin-user-actions { display: flex; gap: 0.25rem; flex-wrap: wrap; }
 
-        .admin-empty { text-align: center; padding: 1.5rem 1rem; color: #666; font-size: 0.82rem; }
+        .admin-empty { text-align: center; padding: 1.2rem 0.8rem; color: #666; font-size: 0.8rem; }
 
         .badge-admin {
-            display: inline-block; padding: 2px 7px;
-            background: linear-gradient(135deg, #00ff88, #00a352);
-            color: #000; font-size: 0.58rem; font-weight: 800;
-            border-radius: 9px; margin-left: 5px; letter-spacing: 0.4px;
+            display: inline-flex; align-items: center; gap: 3px;
+            padding: 2px 7px; background: linear-gradient(135deg, #00ff88, #00a352);
+            color: #000; font-size: 0.55rem; font-weight: 800;
+            border-radius: 8px; letter-spacing: 0.4px;
+        }
+        .badge-owner {
+            display: inline-flex; align-items: center; gap: 3px;
+            padding: 2px 7px; background: linear-gradient(135deg, #ffd700, #ff9500);
+            color: #000; font-size: 0.55rem; font-weight: 800;
+            border-radius: 8px; letter-spacing: 0.4px;
         }
         .badge-banned {
             display: inline-block; padding: 2px 7px;
             background: #ff0033; color: #fff;
-            font-size: 0.58rem; font-weight: 800;
-            border-radius: 9px; margin-left: 5px;
+            font-size: 0.55rem; font-weight: 800;
+            border-radius: 8px;
         }
         .badge-hidden {
             display: inline-block; padding: 2px 7px;
             background: rgba(255,255,255,0.15); color: #aaa;
-            font-size: 0.58rem; font-weight: 700;
-            border-radius: 9px; margin-left: 5px;
+            font-size: 0.55rem; font-weight: 700;
+            border-radius: 8px;
         }
 
+        /* ===== AUDIT ===== */
+        .audit-item {
+            background: rgba(0,0,0,0.4);
+            border-left: 2px solid #ff0033;
+            border-radius: 6px; padding: 0.5rem 0.7rem;
+            margin-bottom: 0.4rem; font-size: 0.75rem;
+            contain: content;
+        }
+        .audit-action { color: #ff0033; font-weight: 700; }
+        .audit-actor { color: #00ff88; font-weight: 600; }
+        .audit-time { color: #666; font-size: 0.65rem; }
+        .audit-details { color: #aaa; font-size: 0.68rem; margin-top: 2px; word-break: break-all; }
+
         /* ===== СТРАНИЦЫ ===== */
-        .page { display: none; animation: pageFadeIn 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1); padding: 2rem 0 3rem; }
+        .page { display: none; animation: pageFadeIn 0.35s; padding: 2rem 0 3rem; }
         .page.active { display: block; }
-        @keyframes pageFadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pageFadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
 
         /* ===== HERO ===== */
-        .hero-section { text-align: center; padding: 3.5rem 0 2.5rem; }
+        .hero-section { text-align: center; padding: 3rem 0 2rem; }
         .hero-content h1 {
-            font-family: 'Orbitron', monospace; font-weight: 900; font-size: 4.8rem;
-            letter-spacing: 6px;
+            font-family: 'Orbitron', monospace; font-weight: 900;
+            font-size: clamp(2rem, 6vw, 4.5rem);
+            letter-spacing: 5px;
             background: linear-gradient(135deg, #fff 30%, #ff0033);
             -webkit-background-clip: text; background-clip: text; color: transparent;
         }
-        .hero-content .hero-tagline { font-size: 1.15rem; color: #999; margin-top: 0.6rem; }
-        .hero-buttons { display: flex; gap: 1rem; margin-top: 1.8rem; justify-content: center; flex-wrap: wrap; }
+        .hero-tagline { font-size: 1.05rem; color: #999; margin-top: 0.5rem; }
+        .hero-buttons { display: flex; gap: 0.8rem; margin-top: 1.5rem; justify-content: center; flex-wrap: wrap; }
         .hero-btn {
-            display: inline-flex; align-items: center; gap: 10px;
-            padding: 0.9rem 2.2rem; border-radius: 50px;
-            font-weight: 600; font-size: 0.9rem; cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s; text-decoration: none; border: none;
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 0.8rem 2rem; border-radius: 40px;
+            font-weight: 600; font-size: 0.85rem; cursor: pointer;
+            transition: transform 0.2s; text-decoration: none; border: none;
+            font-family: inherit;
         }
         .hero-btn-primary { background: linear-gradient(135deg, #ff0033, #0033ff); color: #fff; }
-        .hero-btn-primary:hover { transform: scale(1.03); box-shadow: 0 0 35px rgba(255,0,51,0.45); }
+        .hero-btn-primary:hover { transform: scale(1.03); }
         .hero-btn-secondary { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.18); }
         .hero-btn-secondary:hover { background: rgba(255,255,255,0.16); transform: scale(1.03); }
 
-        /* ===== СЕКЦИИ ===== */
+        /* ===== SECTIONS ===== */
         .section-title {
-            font-size: 2rem; margin: 1.8rem 0 2rem;
-            border-left: 5px solid #ff0033; padding-left: 1.3rem;
-            display: flex; align-items: center; gap: 15px;
+            font-size: clamp(1.2rem, 3vw, 1.9rem); margin: 1.5rem 0 1.8rem;
+            border-left: 5px solid #ff0033; padding-left: 1.1rem;
+            display: flex; align-items: center; gap: 12px;
             font-family: 'Orbitron', monospace; letter-spacing: 1px;
         }
 
-        /* ===== КАРТОЧКИ ИГР ===== */
+        /* ===== GAME CARDS ===== */
         .games-grid {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
-            gap: 1.6rem; margin-top: 1rem;
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.4rem; margin-top: 1rem;
         }
         .game-card {
             background: rgba(8,8,18,0.92);
-            border-radius: 28px; padding: 2rem;
+            border-radius: 24px; padding: 1.8rem;
             border: 2px solid rgba(255,0,51,0.35);
-            transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
-            position: relative; overflow: hidden;
-            text-align: center;
-            contain: content;
+            transition: transform 0.25s, border-color 0.25s;
+            text-align: center; contain: content;
         }
-        .game-card:hover { transform: translateY(-10px); border-color: #ff0033; box-shadow: 0 0 40px rgba(255,0,51,0.35); }
-        .game-card .game-icon { font-size: 4rem; color: #ff0033; }
+        .game-card:hover { transform: translateY(-8px); border-color: #ff0033; }
+        .game-card .game-icon { font-size: 3.5rem; color: #ff0033; }
         .game-card .game-title {
-            font-size: 2rem; font-weight: 800;
-            font-family: 'Orbitron', monospace; margin: 0.5rem 0;
+            font-size: 1.8rem; font-weight: 800;
+            font-family: 'Orbitron', monospace; margin: 0.4rem 0;
             background: linear-gradient(135deg, #fff, #ff0033);
             -webkit-background-clip: text; background-clip: text; color: transparent;
         }
-        .game-card .game-genre { color: #888; font-size: 0.78rem; letter-spacing: 1px; }
-        .game-card .game-desc { color: #bbb; margin: 0.9rem 0; line-height: 1.6; font-size: 0.92rem; }
-        .game-card .game-features { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; margin: 0.5rem 0; }
+        .game-card .game-genre { color: #888; font-size: 0.75rem; letter-spacing: 1px; }
+        .game-card .game-desc { color: #bbb; margin: 0.8rem 0; line-height: 1.55; font-size: 0.88rem; }
+        .game-card .game-features { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
         .game-card .feature {
             background: rgba(255,0,51,0.1); border-radius: 30px;
-            padding: 0.35rem 0.9rem; font-size: 0.72rem;
+            padding: 0.3rem 0.8rem; font-size: 0.68rem;
             color: #ff8888; border: 1px solid rgba(255,0,51,0.1);
         }
-        .game-badge-bottom { margin-top: 0.8rem; font-size: 0.68rem; color: #555; letter-spacing: 1px; }
-
+        .game-badge-bottom { margin-top: 0.7rem; font-size: 0.65rem; color: #555; letter-spacing: 1px; }
         .game-card.secret { border-color: rgba(0,51,255,0.4); background: rgba(4,4,20,0.92); }
-        .game-card.secret:hover { border-color: #0033ff; box-shadow: 0 0 40px rgba(0,51,255,0.35); }
+        .game-card.secret:hover { border-color: #0033ff; }
         .game-card.secret .game-icon { color: #0033ff; }
         .game-card.secret .game-title {
             background: linear-gradient(135deg, #fff, #0033ff);
             -webkit-background-clip: text; background-clip: text; color: transparent;
         }
-        .game-card.is-hidden-card { opacity: 0.6; border-style: dashed; }
+        .game-card.is-hidden-card { opacity: 0.55; border-style: dashed; }
 
         .skeleton {
             background: linear-gradient(90deg,
                 rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.03) 75%);
             background-size: 200% 100%;
-            animation: shimmer 1.5s infinite;
+            animation: shimmer 1.4s infinite;
             border-radius: 12px;
         }
-        @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+        @keyframes shimmer { to { background-position: -200% 0; } }
 
-        /* ===== ГАЛЕРЕЯ ===== */
-        .gallery-section { margin: 2rem 0; }
-        .gallery-title { font-size: 1.3rem; margin: 1rem 0; color: #ff0033; font-family: 'Orbitron', monospace; }
+        /* ===== GALLERY ===== */
+        .gallery-section { margin: 1.8rem 0; }
+        .gallery-title { font-size: 1.2rem; margin: 0.9rem 0; color: #ff0033;
+            font-family: 'Orbitron', monospace; }
         .screenshots-grid {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 1.3rem; margin: 1rem 0;
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.2rem; margin: 0.9rem 0;
         }
         .screenshot-card {
-            background: rgba(0,0,0,0.6); border-radius: 18px;
+            background: rgba(0,0,0,0.6); border-radius: 16px;
             overflow: hidden; border: 1px solid rgba(255,0,51,0.3);
-            transition: transform 0.25s, border-color 0.25s;
+            transition: transform 0.2s, border-color 0.2s;
             cursor: pointer; contain: content;
         }
         .screenshot-card:hover { transform: translateY(-4px); border-color: #ff0033; }
-        .screenshot-img { width: 100%; height: 170px; object-fit: cover; display: block; }
+        .screenshot-img { width: 100%; height: 165px; object-fit: cover; }
         .screenshot-label {
-            padding: 0.7rem; text-align: center;
-            font-size: 0.78rem; color: #ccc; background: rgba(0,0,0,0.5);
+            padding: 0.65rem; text-align: center;
+            font-size: 0.75rem; color: #ccc; background: rgba(0,0,0,0.5);
         }
 
-        /* ===== НОВОСТИ ===== */
-        .timeline { position: relative; padding: 1rem 0; }
+        /* ===== NEWS ===== */
+        .timeline { position: relative; padding: 0.9rem 0; }
         .timeline::before {
-            content: ''; position: absolute; left: 16px; top: 0; bottom: 0;
+            content: ''; position: absolute; left: 15px; top: 0; bottom: 0;
             width: 3px; background: linear-gradient(180deg, #ff0033, #0033ff);
             border-radius: 3px;
         }
         .timeline-item {
-            position: relative; padding-left: 45px; margin-bottom: 1.4rem;
-            animation: slideIn 0.4s ease forwards;
-            opacity: 0; transform: translateX(-20px);
+            position: relative; padding-left: 42px; margin-bottom: 1.2rem;
             contain: content;
         }
-        @keyframes slideIn { to { opacity: 1; transform: translateX(0); } }
         .timeline-dot {
-            position: absolute; left: 10px; top: 5px;
+            position: absolute; left: 9px; top: 4px;
             width: 14px; height: 14px; background: #ff0033;
             border-radius: 50%; border: 2px solid #000; z-index: 1;
         }
         .timeline-content {
-            background: rgba(0,0,0,0.6); border-radius: 16px;
-            padding: 0.9rem; border-left: 3px solid #ff0033;
-            transition: background 0.2s, transform 0.2s;
+            background: rgba(0,0,0,0.6); border-radius: 14px;
+            padding: 0.85rem; border-left: 3px solid #ff0033;
+            transition: background 0.2s;
         }
-        .timeline-content:hover { background: rgba(20,0,0,0.7); transform: translateX(4px); }
-        .timeline-date { color: #ff0033; font-size: 0.68rem; letter-spacing: 1px; margin-bottom: 0.25rem; }
-        .timeline-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.25rem; color: #fff; }
-        .timeline-text { color: #bbb; font-size: 0.82rem; line-height: 1.5; }
+        .timeline-content:hover { background: rgba(20,0,0,0.7); }
+        .timeline-date { color: #ff0033; font-size: 0.65rem; letter-spacing: 1px; margin-bottom: 0.2rem; }
+        .timeline-title { font-size: 1rem; font-weight: 700; margin-bottom: 0.2rem; color: #fff; }
+        .timeline-text { color: #bbb; font-size: 0.8rem; line-height: 1.5; }
 
-        /* ===== СТУДИЯ ===== */
-        .studio-content { background: rgba(0,0,0,0.7); border-radius: 22px; padding: 1.6rem; line-height: 1.7; }
-        .studio-content p { margin-bottom: 1rem; }
+        /* ===== STUDIO ===== */
+        .studio-content { background: rgba(0,0,0,0.7); border-radius: 20px;
+            padding: 1.5rem; line-height: 1.7; }
+        .studio-content p { margin-bottom: 0.9rem; }
 
         /* ===== FOOTER ===== */
         .footer {
-            margin-top: 3rem; background: #000000cc;
-            border-top: 1px solid #ff0033; padding: 1.6rem 0; text-align: center;
+            margin-top: 2.5rem; background: #000000cc;
+            border-top: 1px solid #ff0033; padding: 1.5rem 0; text-align: center;
         }
-        .footer-social { display: flex; justify-content: center; gap: 1.4rem; margin-bottom: 0.9rem; flex-wrap: wrap; }
-        .footer-social a { color: #888; font-size: 1.3rem; transition: color 0.2s, transform 0.2s; text-decoration: none; }
+        .footer-social { display: flex; justify-content: center; gap: 1.3rem; margin-bottom: 0.8rem; flex-wrap: wrap; }
+        .footer-social a { color: #888; font-size: 1.25rem; transition: color 0.15s, transform 0.15s; text-decoration: none; }
         .footer-social a:hover { color: #ff0033; transform: translateY(-3px); display: inline-block; }
-        .footer-lang-switch { display: flex; justify-content: center; gap: 0.5rem; margin: 0.7rem 0; }
+        .footer-lang-switch { display: flex; justify-content: center; gap: 0.5rem; margin: 0.6rem 0; }
         .footer-lang-option {
             background: rgba(255,0,51,0.12);
             border: 1px solid rgba(255,0,51,0.4);
-            border-radius: 30px; padding: 0.3rem 0.8rem;
-            font-size: 0.72rem; font-weight: 600;
-            cursor: pointer; transition: all 0.2s;
+            border-radius: 30px; padding: 0.28rem 0.75rem;
+            font-size: 0.7rem; font-weight: 600;
+            cursor: pointer; transition: all 0.15s;
             min-width: 44px; text-align: center;
         }
         .footer-lang-option.active { background: #ff0033; border-color: #ff0033; color: #000; }
-        .footer-lang-option:hover:not(.active) { background: rgba(255,0,51,0.3); }
-        .footer-copyright { font-size: 0.7rem; color: #666; margin-top: 0.7rem; }
+        .footer-copyright { font-size: 0.68rem; color: #666; margin-top: 0.6rem; }
 
         /* ===== TOAST ===== */
         .toast {
             position: fixed; bottom: 20px; right: 20px;
             padding: 11px 22px; border-radius: 40px; z-index: 9999;
-            font-weight: bold; animation: slideInRight 0.3s ease, fadeOut 3s forwards 2.7s;
-            text-align: center; font-size: 0.82rem; max-width: 320px;
+            font-weight: bold; font-size: 0.8rem; max-width: 320px;
             box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            animation: slideInRight 0.25s, fadeOut 3s forwards 2.7s;
             will-change: transform, opacity;
         }
-        @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } }
         .toast.success { background: #00a352; color: #fff; }
         .toast.error { background: #ff0033; color: #fff; }
         .toast.info { background: #12121e; color: #ff0033; border: 1px solid #ff0033; }
         @keyframes fadeOut { to { opacity: 0; visibility: hidden; } }
 
-        /* ===== ПРОФИЛЬ ===== */
-        .info-row {
-            margin: 0.55rem 0; font-size: 0.83rem; text-align: left;
-            display: flex; justify-content: space-between; gap: 10px;
-        }
-        .info-row span:first-child { color: #999; }
-        .profile-section {
-            margin-top: 1rem; padding-top: 0.9rem;
-            border-top: 1px solid rgba(255,0,51,0.3); text-align: left;
-        }
-        .profile-section-title { font-size: 0.82rem; color: #ff0033; font-weight: bold; margin-bottom: 0.4rem; }
-
-        /* ===== ТЕРМЫ ===== */
+        /* ===== TERMS ===== */
         .terms-content {
-            text-align: left; font-size: 0.82rem; line-height: 1.6;
-            color: #bbb; max-height: 55vh; overflow-y: auto; padding-right: 0.5rem;
+            text-align: left; font-size: 0.8rem; line-height: 1.55;
+            color: #bbb; max-height: 55vh; overflow-y: auto;
+            padding-right: 0.5rem;
         }
-        .terms-content h3 { color: #ff0033; margin: 0.9rem 0 0.4rem; font-size: 0.95rem; }
-        .terms-content p { margin-bottom: 0.5rem; }
 
-        /* ===== АДАПТИВ ===== */
+        /* ===== RESPONSIVE ===== */
         @media (max-width: 800px) {
             .container { padding: 0 1rem; }
-            .hero-content h1 { font-size: 2.2rem; letter-spacing: 3px; }
-            .hero-section { padding: 2rem 0 1rem; }
-            .navbar { flex-direction: column; gap: 0.8rem; }
+            .navbar { flex-direction: column; gap: 0.7rem; }
             .nav-links { justify-content: center; width: 100%; }
-            .nav-btn { padding: 0.5rem 0.9rem; font-size: 0.76rem; }
+            .nav-btn { padding: 0.45rem 0.8rem; font-size: 0.72rem; }
             .user-panel { margin-left: 0; padding-left: 0; border-left: none; gap: 0.5rem; }
-            .user-greeting { font-size: 0.7rem; }
-            .user-avatar { width: 32px; height: 32px; }
-            .logout-btn { padding: 0.3rem 0.7rem; font-size: 0.62rem; }
-            .section-title { font-size: 1.5rem; margin: 0.5rem 0 1rem; padding-left: 0.8rem; }
-            .game-card { padding: 1.3rem; }
-            .game-card .game-icon { font-size: 3rem; }
-            .game-card .game-title { font-size: 1.5rem; }
-            .game-card .game-desc { font-size: 0.82rem; margin: 0.7rem 0; }
-            .game-card .feature { padding: 0.28rem 0.7rem; font-size: 0.62rem; }
+            .user-greeting { font-size: 0.68rem; }
+            .user-avatar-nav { width: 32px; height: 32px; }
+            .logout-btn { padding: 0.25rem 0.65rem; font-size: 0.6rem; }
             .games-grid { grid-template-columns: 1fr; gap: 1rem; }
-            .screenshots-grid { gap: 1rem; }
-            .screenshot-img { height: 140px; }
-            .footer-social { gap: 1rem; }
-            .footer-social a { font-size: 1.1rem; }
-            .modal-content { padding: 1.3rem; width: 95%; }
-            .modal-content.admin-content { padding: 1rem; }
-            .modal-content h2 { font-size: 1.2rem; margin-bottom: 1rem; }
-            .modal-content input, .modal-content textarea { padding: 0.7rem; font-size: 0.88rem; }
-            .admin-tab { padding: 0.4rem 0.75rem; font-size: 0.68rem; }
-            .admin-stat-num { font-size: 1.1rem; }
+            .game-card { padding: 1.2rem; }
+            .game-card .game-icon { font-size: 2.8rem; }
+            .game-card .game-title { font-size: 1.4rem; }
+            .screenshots-grid { gap: 0.9rem; }
+            .screenshot-img { height: 130px; }
+            .modal-content { padding: 1.2rem; }
+            .modal-content.admin-content { padding: 0.9rem; }
+            .modal-content h2 { font-size: 1.15rem; }
+            .admin-stats { grid-template-columns: repeat(2, 1fr); }
+            .admin-tab { padding: 0.35rem 0.7rem; font-size: 0.65rem; }
         }
         @media (max-width: 480px) {
-            .hero-content h1 { font-size: 1.9rem; letter-spacing: 2px; }
-            .game-card .game-title { font-size: 1.25rem; }
+            .nav-btn { padding: 0.4rem 0.65rem; font-size: 0.65rem; }
+            .game-card .game-title { font-size: 1.2rem; }
             .section-title { font-size: 1.15rem; }
-            .nav-btn { padding: 0.4rem 0.7rem; font-size: 0.68rem; }
-            .game-card .feature { font-size: 0.58rem; padding: 0.2rem 0.55rem; }
-            .admin-stats { grid-template-columns: repeat(2, 1fr); }
         }
     </style>
 </head>
 <body>
 
-<div class="loader" id="loader">
-    <div><div class="loader-spinner"></div></div>
-</div>
+<div id="loader"><div class="loader-spinner"></div></div>
 
 <div class="cookie-consent" id="cookieConsent">
-    <p data-i18n="cookie.text">🍪 Мы используем файлы cookie для улучшения работы сайта.</p>
-    <button class="cookie-btn" id="acceptCookies" data-i18n="cookie.accept">Принять</button>
+    <p data-i18n="cookie.text">🍪 Мы используем cookie для улучшения работы сайта.</p>
+    <button class="cookie-btn" id="acceptCookies" style="background:linear-gradient(135deg,#ff0033,#0033ff);color:#fff;border:none;padding:9px 26px;border-radius:40px;cursor:pointer;font-weight:700;font-size:0.85rem;" data-i18n="cookie.accept">Принять</button>
 </div>
 
 <div class="glow-bg"></div>
@@ -635,38 +661,36 @@
 
 <div class="container">
     <div class="navbar">
-        <div class="logo-area" onclick="showPage('home')">
-            <span class="logo-text">INTERFEX</span>
-        </div>
+        <span class="logo-text" onclick="showPage('home')">INTERFEX</span>
         <div class="nav-links">
-            <button class="nav-btn" data-page="home"><i class="fas fa-home"></i> <span class="nav-text" data-i18n="nav.home">ГЛАВНАЯ</span></button>
-            <button class="nav-btn" data-page="games"><i class="fas fa-gamepad"></i> <span class="nav-text" data-i18n="nav.games">ИГРЫ</span></button>
-            <button class="nav-btn" data-page="news"><i class="fas fa-newspaper"></i> <span class="nav-text" data-i18n="nav.news">НОВОСТИ</span></button>
-            <button class="nav-btn" data-page="studio"><i class="fas fa-building"></i> <span class="nav-text" data-i18n="nav.studio">СТУДИЯ</span></button>
-            <button class="nav-btn dev-btn" id="devPanelBtn" style="display: none;"><i class="fas fa-code"></i> <span class="nav-text" data-i18n="nav.dev">DEV</span></button>
+            <button class="nav-btn" data-page="home"><i class="fas fa-home"></i> <span data-i18n="nav.home">ГЛАВНАЯ</span></button>
+            <button class="nav-btn" data-page="games"><i class="fas fa-gamepad"></i> <span data-i18n="nav.games">ИГРЫ</span></button>
+            <button class="nav-btn" data-page="news"><i class="fas fa-newspaper"></i> <span data-i18n="nav.news">НОВОСТИ</span></button>
+            <button class="nav-btn" data-page="studio"><i class="fas fa-building"></i> <span data-i18n="nav.studio">СТУДИЯ</span></button>
+            <button class="nav-btn dev-btn" id="devPanelBtn" style="display:none;"><i class="fas fa-code"></i> <span data-i18n="nav.dev">DEV</span></button>
 
             <div id="authButtons" class="user-panel">
-                <button id="loginBtn" class="nav-btn"><i class="fas fa-sign-in-alt"></i> <span class="nav-text" data-i18n="nav.login">ВХОД</span></button>
-                <button id="registerBtn" class="nav-btn"><i class="fas fa-user-plus"></i> <span class="nav-text" data-i18n="nav.register">РЕГ</span></button>
+                <button id="loginBtn" class="nav-btn"><i class="fas fa-sign-in-alt"></i> <span data-i18n="nav.login">ВХОД</span></button>
+                <button id="registerBtn" class="nav-btn"><i class="fas fa-user-plus"></i> <span data-i18n="nav.register">РЕГ</span></button>
             </div>
-            <div id="userPanel" class="user-panel" style="display: none;">
+            <div id="userPanel" class="user-panel" style="display:none;">
                 <span class="user-greeting" id="userGreeting"></span>
-                <div class="user-avatar" id="profileBtn"><i class="fas fa-user"></i></div>
+                <div class="user-avatar-nav" id="profileBtn"></div>
                 <button id="logoutBtn" class="logout-btn"><i class="fas fa-sign-out-alt"></i></button>
             </div>
         </div>
     </div>
 
-    <!-- ===== МОДАЛ: Авторизация ===== -->
+    <!-- AUTH MODAL -->
     <div id="authModal" class="modal">
         <div class="modal-content">
             <h2 id="modalTitle"><i class="fas fa-key"></i> <span data-i18n="auth.loginTitle">ВХОД</span></h2>
             <input type="text" id="authLogin" data-i18n-placeholder="auth.loginPlaceholder" placeholder="Логин или Email">
-            <input type="email" id="authEmail" data-i18n-placeholder="auth.emailPlaceholder" placeholder="Электронная почта" style="display: none;">
-            <input type="password" id="authPassword" data-i18n-placeholder="auth.passPlaceholder" placeholder="Пароль (мин. 6 симв.)">
-            <div class="checkbox-row" id="termsRow" style="display: none;">
+            <input type="email" id="authEmail" data-i18n-placeholder="auth.emailPlaceholder" placeholder="Email" style="display:none;">
+            <input type="password" id="authPassword" data-i18n-placeholder="auth.passPlaceholder" placeholder="Пароль">
+            <div class="checkbox-row" id="termsRow" style="display:none;">
                 <input type="checkbox" id="termsCheckbox">
-                <label for="termsCheckbox"><span data-i18n="auth.termsPrefix">Я принимаю</span> <a id="termsLink" data-i18n="auth.termsLink">условия пользования</a></label>
+                <label><span data-i18n="auth.termsPrefix">Я принимаю</span> <a id="termsLink" data-i18n="auth.termsLink">условия</a></label>
             </div>
             <div id="authError" class="error-msg"></div>
             <button id="authSubmitBtn" data-i18n="auth.loginBtn">Войти</button>
@@ -675,56 +699,88 @@
         </div>
     </div>
 
-    <!-- ===== МОДАЛ: Условия ===== -->
+    <!-- TERMS MODAL -->
     <div id="termsModal" class="modal">
-        <div class="modal-content" style="max-width: 620px;">
-            <h2><i class="fas fa-file-contract"></i> <span data-i18n="terms.title">УСЛОВИЯ ПОЛЬЗОВАНИЯ</span></h2>
+        <div class="modal-content" style="max-width:620px;">
+            <h2><i class="fas fa-file-contract"></i> <span data-i18n="terms.title">УСЛОВИЯ</span></h2>
             <div class="terms-content">
-                <p data-i18n="terms.p1"><strong>1. Общие положения.</strong> Используя сайт InterFex Games, вы соглашаетесь с настоящими условиями.</p>
-                <p data-i18n="terms.p2"><strong>2. Регистрация.</strong> Для создания аккаунта необходимо указать действующий email и пароль. Вы несёте ответственность за сохранность учётных данных.</p>
-                <p data-i18n="terms.p3"><strong>3. Конфиденциальность.</strong> Мы храним только логин, email и дату регистрации. Данные не передаются третьим лицам, кроме сервиса Supabase.</p>
-                <p data-i18n="terms.p4"><strong>4. Использование контента.</strong> Все материалы принадлежат InterFex Games. Копирование без разрешения запрещено.</p>
-                <p data-i18n="terms.p5"><strong>5. Обратная связь.</strong> По вопросам обращайтесь через наши социальные сети.</p>
+                <p><strong>1.</strong> Используя сайт, вы соглашаетесь с условиями.</p>
+                <p><strong>2.</strong> Вы отвечаете за сохранность учётных данных.</p>
+                <p><strong>3.</strong> Данные не передаются третьим лицам, кроме Supabase.</p>
+                <p><strong>4.</strong> Контент принадлежит InterFex Games.</p>
+                <p><strong>5.</strong> Связь через соцсети.</p>
             </div>
-            <button id="closeTermsBtn" style="margin-top: 1rem;" data-i18n="common.close">Закрыть</button>
+            <button id="closeTermsBtn" class="ghost" data-i18n="common.close">Закрыть</button>
         </div>
     </div>
 
-    <!-- ===== МОДАЛ: Профиль ===== -->
+    <!-- PROFILE MODAL -->
     <div id="profileModal" class="modal">
-        <div class="modal-content">
+        <div class="modal-content profile-content">
             <h2><i class="fas fa-user-circle"></i> <span data-i18n="profile.title">ПРОФИЛЬ</span></h2>
-            <div class="info-row"><span data-i18n="profile.login">👤 Логин:</span><span id="profileLogin"></span></div>
-            <div class="info-row"><span data-i18n="profile.email">📧 Email:</span><span id="profileEmail"></span></div>
-            <div class="info-row"><span data-i18n="profile.regDate">📅 Регистрация:</span><span id="profileRegDate"></span></div>
-            <div class="info-row"><span data-i18n="profile.lastVisit">🕐 Предыдущий визит:</span><span id="profileLastVisit"></span></div>
+
+            <div class="profile-header">
+                <div class="profile-avatar" id="profileAvatar" onclick="pickAvatar()"></div>
+                <div class="profile-header-info">
+                    <h3 id="profileDisplayName">—</h3>
+                    <p id="profileUsername">@—</p>
+                </div>
+            </div>
+            <input type="file" id="avatarFile" accept="image/*" style="display:none;">
 
             <div class="profile-section">
-                <div class="profile-section-title" data-i18n="profile.changeUsername">✏️ Сменить логин</div>
-                <input type="text" id="newUsernameInput" data-i18n-placeholder="profile.newUsername" placeholder="Новый логин (мин. 2 симв.)">
+                <div class="profile-section-title" data-i18n="profile.editPublic">📝 ПУБЛИЧНЫЙ ПРОФИЛЬ</div>
+                <input type="text" id="editDisplayName" data-i18n-placeholder="profile.displayName" placeholder="Отображаемое имя" maxlength="60">
+                <textarea id="editBio" data-i18n-placeholder="profile.bio" placeholder="О себе (до 300 символов)" maxlength="300" rows="2"></textarea>
+                <button id="saveProfileBtn" style="padding:0.6rem;font-size:0.82rem;" data-i18n="profile.saveProfile">Сохранить профиль</button>
+            </div>
+
+            <div class="profile-section">
+                <div class="profile-section-title" data-i18n="profile.account">🔑 АККАУНТ</div>
+                <div class="profile-row"><span data-i18n="profile.login">Логин</span><span id="currentLogin">—</span></div>
+                <input type="text" id="newUsernameInput" data-i18n-placeholder="profile.newUsername" placeholder="Новый логин">
                 <div id="changeUsernameError" class="error-msg"></div>
-                <button id="changeUsernameBtn" style="padding: 0.6rem; font-size: 0.82rem; margin-top: 0.3rem;" data-i18n="profile.updateUsername">Обновить логин</button>
+                <button id="changeUsernameBtn" class="ghost" style="padding:0.55rem;font-size:0.78rem;" data-i18n="profile.updateUsername">Сменить логин</button>
+
+                <div class="profile-row" style="margin-top:0.7rem;"><span data-i18n="profile.email">Email</span><span id="currentEmail">—</span></div>
+                <input type="email" id="newEmailInput" data-i18n-placeholder="profile.newEmail" placeholder="Новый email">
+                <div id="changeEmailError" class="error-msg"></div>
+                <button id="changeEmailBtn" class="ghost" style="padding:0.55rem;font-size:0.78rem;" data-i18n="profile.updateEmail">Сменить email</button>
+
+                <div class="profile-row" style="margin-top:0.7rem;"><span data-i18n="profile.regDate">Регистрация</span><span id="currentRegDate">—</span></div>
+                <input type="password" id="newPasswordInput" data-i18n-placeholder="profile.newPassword" placeholder="Новый пароль">
+                <div id="changePassError" class="error-msg"></div>
+                <button id="changePassBtn" class="ghost" style="padding:0.55rem;font-size:0.78rem;" data-i18n="profile.updatePassword">Сменить пароль</button>
             </div>
 
             <div class="profile-section">
-                <div class="profile-section-title" data-i18n="profile.changePassword">🔐 Сменить пароль</div>
-                <input type="password" id="newPasswordInput" data-i18n-placeholder="profile.newPassword" placeholder="Новый пароль (мин. 6 симв.)">
-                <div id="changePassError" class="error-msg"></div>
-                <button id="changePassBtn" style="padding: 0.6rem; font-size: 0.82rem; margin-top: 0.3rem;" data-i18n="profile.updatePassword">Обновить пароль</button>
+                <div class="profile-section-title" data-i18n="profile.privacy">🔒 ПРИВАТНОСТЬ</div>
+                <div class="toggle-row">
+                    <span data-i18n="profile.showEmail">Показывать email другим</span>
+                    <div class="toggle-switch" id="toggleShowEmail"></div>
+                </div>
+                <div class="toggle-row">
+                    <span data-i18n="profile.showLastVisit">Показывать последний визит</span>
+                    <div class="toggle-switch" id="toggleShowVisit"></div>
+                </div>
             </div>
 
-            <button id="closeProfileBtn" style="margin-top: 1rem; background: rgba(255,255,255,0.1);" data-i18n="common.close">Закрыть</button>
+            <div class="profile-section">
+                <div class="profile-section-title" data-i18n="profile.danger">⚠️ ОПАСНАЯ ЗОНА</div>
+                <button id="deleteAccountBtn" class="danger" style="padding:0.6rem;font-size:0.8rem;" data-i18n="profile.deleteAccount">Удалить аккаунт</button>
+            </div>
+
+            <button id="closeProfileBtn" class="ghost" style="margin-top:1rem;" data-i18n="common.close">Закрыть</button>
         </div>
     </div>
 
-    <!-- ===== МОДАЛ: Админ-панель ===== -->
+    <!-- ADMIN MODAL -->
     <div id="devModal" class="modal">
         <div class="modal-content admin-content">
-            <h2 style="text-align:center;"><i class="fas fa-shield-halved"></i> <span data-i18n="admin.title">АДМИН-ПАНЕЛЬ</span></h2>
+            <h2><i class="fas fa-shield-halved"></i> <span data-i18n="admin.title">АДМИН-ПАНЕЛЬ</span></h2>
 
-            <!-- Статистика -->
             <div class="admin-stats">
-                <div class="admin-stat"><div class="admin-stat-num" id="stat-users">–</div><div class="admin-stat-lbl" data-i18n="admin.statUsers">ПОЛЬЗОВАТЕЛИ</div></div>
+                <div class="admin-stat"><div class="admin-stat-num" id="stat-users">–</div><div class="admin-stat-lbl" data-i18n="admin.statUsers">ЮЗЕРЫ</div></div>
                 <div class="admin-stat"><div class="admin-stat-num" id="stat-admins">–</div><div class="admin-stat-lbl" data-i18n="admin.statAdmins">АДМИНЫ</div></div>
                 <div class="admin-stat"><div class="admin-stat-num" id="stat-games">–</div><div class="admin-stat-lbl" data-i18n="admin.statGames">ИГРЫ</div></div>
                 <div class="admin-stat"><div class="admin-stat-num" id="stat-news">–</div><div class="admin-stat-lbl" data-i18n="admin.statNews">НОВОСТИ</div></div>
@@ -737,89 +793,95 @@
                 <button class="admin-tab" data-tab="screenshots" data-i18n="admin.tabScreens">🖼️ Скриншоты</button>
                 <button class="admin-tab" data-tab="users" data-i18n="admin.tabUsers">👥 Пользователи</button>
                 <button class="admin-tab" data-tab="settings" data-i18n="admin.tabSettings">⚙️ Настройки</button>
+                <button class="admin-tab" data-tab="audit" id="auditTabBtn" style="display:none;" data-i18n="admin.tabAudit">📜 Аудит</button>
             </div>
 
-            <!-- Новости -->
+            <!-- NEWS -->
             <div class="admin-tab-content active" id="admin-news">
                 <input class="admin-search" id="searchNews" data-i18n-placeholder="admin.search" placeholder="Поиск...">
-                <button class="admin-add-btn" id="addNewsBtn" data-i18n="admin.addNews">+ Добавить новость</button>
-                <div id="newsForm" class="admin-form" style="display:none">
-                    <input id="newsTitle" data-i18n-placeholder="admin.newsTitleRu" placeholder="Заголовок (RU)">
-                    <input id="newsTitleEn" data-i18n-placeholder="admin.newsTitleEn" placeholder="Title (EN) — опционально">
-                    <input id="newsDate" data-i18n-placeholder="admin.newsDate" placeholder="Дата (напр. 17 МАЯ 2026)">
-                    <input id="newsDateEn" data-i18n-placeholder="admin.newsDateEn" placeholder="Date (EN) — опционально">
-                    <textarea id="newsContent" data-i18n-placeholder="admin.newsContentRu" placeholder="Текст (RU)" rows="2"></textarea>
-                    <textarea id="newsContentEn" data-i18n-placeholder="admin.newsContentEn" placeholder="Text (EN) — опционально" rows="2"></textarea>
+                <button class="admin-add-btn" id="addNewsBtn" data-i18n="admin.addNews">+ Новость</button>
+                <div id="newsForm" class="admin-form" style="display:none;">
+                    <input id="newsTitle" placeholder="Заголовок (RU)">
+                    <input id="newsTitleEn" placeholder="Title (EN)">
+                    <input id="newsDate" placeholder="Дата (RU)">
+                    <input id="newsDateEn" placeholder="Date (EN)">
+                    <textarea id="newsContent" placeholder="Текст (RU)" rows="2"></textarea>
+                    <textarea id="newsContentEn" placeholder="Text (EN)" rows="2"></textarea>
                     <button id="saveNewsBtn" data-i18n="admin.save">Сохранить</button>
                     <button id="cancelNewsBtn" class="cancel-btn" data-i18n="admin.cancel">Отмена</button>
                 </div>
                 <div id="newsList" class="admin-list"></div>
             </div>
 
-            <!-- Игры -->
+            <!-- GAMES -->
             <div class="admin-tab-content" id="admin-games">
-                <input class="admin-search" id="searchGames" data-i18n-placeholder="admin.search" placeholder="Поиск...">
-                <button class="admin-add-btn" id="addGameBtn" data-i18n="admin.addGame">+ Добавить игру</button>
-                <div id="gameForm" class="admin-form" style="display:none">
-                    <input id="gameTitle" data-i18n-placeholder="admin.gameTitleRu" placeholder="Название (RU)">
-                    <input id="gameTitleEn" data-i18n-placeholder="admin.gameTitleEn" placeholder="Title (EN) — опционально">
-                    <input id="gameGenre" data-i18n-placeholder="admin.gameGenreRu" placeholder="Жанр (RU)">
-                    <input id="gameGenreEn" data-i18n-placeholder="admin.gameGenreEn" placeholder="Genre (EN) — опционально">
-                    <textarea id="gameDesc" data-i18n-placeholder="admin.gameDescRu" placeholder="Описание (RU)" rows="2"></textarea>
-                    <textarea id="gameDescEn" data-i18n-placeholder="admin.gameDescEn" placeholder="Description (EN) — опционально" rows="2"></textarea>
-                    <input id="gameFeatures" data-i18n-placeholder="admin.gameFeaturesRu" placeholder="Фичи через запятую (RU)">
-                    <input id="gameFeaturesEn" data-i18n-placeholder="admin.gameFeaturesEn" placeholder="Features comma-separated (EN) — опционально">
-                    <input id="gameBadge" data-i18n-placeholder="admin.gameBadgeRu" placeholder="Бейдж (RU)">
-                    <input id="gameBadgeEn" data-i18n-placeholder="admin.gameBadgeEn" placeholder="Badge (EN) — опционально">
-                    <input id="gameIcon" data-i18n-placeholder="admin.gameIcon" placeholder="Иконка FA (fa-khanda)">
-                    <input id="gameSort" type="number" data-i18n-placeholder="admin.gameSort" placeholder="Порядок (0 = первый)" value="0">
-                    <label class="checkbox-row"><input type="checkbox" id="gameSecret"> <span data-i18n="admin.gameSecret">Секретный проект</span></label>
-                    <label class="checkbox-row"><input type="checkbox" id="gameFeatured"> <span data-i18n="admin.gameFeatured">Показывать на главной</span></label>
-                    <label class="checkbox-row"><input type="checkbox" id="gameHidden"> <span data-i18n="admin.gameHidden">Скрыть от обычных пользователей</span></label>
+                <input class="admin-search" id="searchGames" placeholder="Поиск...">
+                <button class="admin-add-btn" id="addGameBtn" data-i18n="admin.addGame">+ Игра</button>
+                <div id="gameForm" class="admin-form" style="display:none;">
+                    <input id="gameTitle" placeholder="Название (RU)">
+                    <input id="gameTitleEn" placeholder="Title (EN)">
+                    <input id="gameGenre" placeholder="Жанр (RU)">
+                    <input id="gameGenreEn" placeholder="Genre (EN)">
+                    <textarea id="gameDesc" placeholder="Описание (RU)" rows="2"></textarea>
+                    <textarea id="gameDescEn" placeholder="Description (EN)" rows="2"></textarea>
+                    <input id="gameFeatures" placeholder="Фичи через запятую (RU)">
+                    <input id="gameFeaturesEn" placeholder="Features comma-separated (EN)">
+                    <input id="gameBadge" placeholder="Бейдж (RU)">
+                    <input id="gameBadgeEn" placeholder="Badge (EN)">
+                    <input id="gameIcon" placeholder="Иконка FA (fa-khanda)">
+                    <input id="gameSort" type="number" placeholder="Порядок (0 = первый)" value="0">
+                    <label class="checkbox-row"><input type="checkbox" id="gameSecret"><span>Секретный проект</span></label>
+                    <label class="checkbox-row"><input type="checkbox" id="gameFeatured"><span>На главной</span></label>
+                    <label class="checkbox-row"><input type="checkbox" id="gameHidden"><span>Скрыть от юзеров</span></label>
                     <button id="saveGameBtn" data-i18n="admin.save">Сохранить</button>
                     <button id="cancelGameBtn" class="cancel-btn" data-i18n="admin.cancel">Отмена</button>
                 </div>
                 <div id="gamesList" class="admin-list"></div>
             </div>
 
-            <!-- Скриншоты -->
+            <!-- SCREENSHOTS -->
             <div class="admin-tab-content" id="admin-screenshots">
                 <div class="admin-form">
-                    <input id="ssUrl" data-i18n-placeholder="admin.ssUrl" placeholder="URL картинки или загрузите файл">
-                    <input type="file" id="ssFile" accept="image/*" style="padding:0.35rem;">
+                    <input id="ssUrl" placeholder="URL картинки">
+                    <input type="file" id="ssFile" accept="image/*" style="padding:0.3rem;">
                     <select id="ssGame"></select>
-                    <input id="ssLabel" data-i18n-placeholder="admin.ssLabelRu" placeholder="Подпись (RU)">
-                    <input id="ssLabelEn" data-i18n-placeholder="admin.ssLabelEn" placeholder="Label (EN) — опционально">
+                    <input id="ssLabel" placeholder="Подпись (RU)">
+                    <input id="ssLabelEn" placeholder="Label (EN)">
                     <button id="saveSsBtn" data-i18n="admin.addScreenshot">Добавить скриншот</button>
                 </div>
                 <div id="screenshotsList" class="admin-list"></div>
             </div>
 
-            <!-- Пользователи -->
+            <!-- USERS -->
             <div class="admin-tab-content" id="admin-users">
-                <input class="admin-search" id="searchUsers" data-i18n-placeholder="admin.search" placeholder="Поиск...">
+                <input class="admin-search" id="searchUsers" placeholder="Поиск...">
                 <div id="usersList"></div>
             </div>
 
-            <!-- Настройки сайта -->
+            <!-- SETTINGS -->
             <div class="admin-tab-content" id="admin-settings">
                 <div class="admin-form">
-                    <label style="font-size:0.75rem;color:#888;display:block;margin-bottom:4px;" data-i18n="admin.heroTitle">Заголовок на главной</label>
-                    <input id="setHeroTitle" data-i18n-placeholder="admin.settingRu" placeholder="RU">
-                    <input id="setHeroTitleEn" data-i18n-placeholder="admin.settingEn" placeholder="EN">
-                    <label style="font-size:0.75rem;color:#888;display:block;margin-bottom:4px;" data-i18n="admin.heroTagline">Подзаголовок</label>
+                    <label style="font-size:0.72rem;color:#888;">Заголовок на главной</label>
+                    <input id="setHeroTitle" placeholder="RU">
+                    <input id="setHeroTitleEn" placeholder="EN">
+                    <label style="font-size:0.72rem;color:#888;">Подзаголовок</label>
                     <input id="setTagline" placeholder="RU">
                     <input id="setTaglineEn" placeholder="EN">
-                    <button id="saveSettingsBtn" style="margin-top:0.6rem;" data-i18n="admin.saveSettings">Сохранить настройки</button>
+                    <button id="saveSettingsBtn" data-i18n="admin.saveSettings">Сохранить</button>
                 </div>
-                <div class="admin-empty" data-i18n="admin.settingsHint">Настройки применяются ко всем пользователям.</div>
             </div>
 
-            <button id="closeDevBtn" style="margin-top:1.2rem; background: rgba(255,255,255,0.1);" data-i18n="common.close">Закрыть</button>
+            <!-- AUDIT (owner only) -->
+            <div class="admin-tab-content" id="admin-audit">
+                <button class="admin-add-btn" id="refreshAuditBtn">🔄 Обновить</button>
+                <div id="auditList"></div>
+            </div>
+
+            <button id="closeDevBtn" class="ghost" style="margin-top:1rem;" data-i18n="common.close">Закрыть</button>
         </div>
     </div>
 
-    <!-- ===== ГЛАВНАЯ ===== -->
+    <!-- PAGES -->
     <div id="home-page" class="page active">
         <div class="hero-section">
             <div class="hero-content">
@@ -832,12 +894,9 @@
             </div>
         </div>
         <div class="section-title"><i class="fas fa-crown"></i> <span data-i18n="hero.ourGames">НАШИ ИГРЫ</span></div>
-        <div class="games-grid" id="home-games-grid">
-            <div class="skeleton" style="height: 280px;"></div>
-        </div>
+        <div class="games-grid" id="home-games-grid"><div class="skeleton" style="height:260px;"></div></div>
     </div>
 
-    <!-- ===== ИГРЫ ===== -->
     <div id="games-page" class="page">
         <div class="section-title"><i class="fas fa-gamepad"></i> <span data-i18n="games.title">НАШИ ПРОЕКТЫ</span></div>
         <div id="games-list-public"></div>
@@ -847,38 +906,32 @@
         </div>
     </div>
 
-    <!-- ===== НОВОСТИ ===== -->
     <div id="news-page" class="page">
         <div class="section-title"><i class="fas fa-newspaper"></i> <span data-i18n="news.title">НОВОСТИ</span></div>
-        <div class="timeline" id="news-timeline">
-            <div class="skeleton" style="height: 80px; margin-bottom: 1rem;"></div>
-        </div>
+        <div class="timeline" id="news-timeline"><div class="skeleton" style="height:70px;"></div></div>
     </div>
 
-    <!-- ===== СТУДИЯ ===== -->
     <div id="studio-page" class="page">
         <div class="section-title"><i class="fas fa-building"></i> <span data-i18n="studio.title">О СТУДИИ</span></div>
         <div class="studio-content">
-            <p id="studio-p1" data-i18n="studio.p1"><strong>InterFex Games</strong> — независимая студия, основанная в 2025 году двумя школьниками. 🎮</p>
-            <p id="studio-p2" data-i18n="studio.p2">Каждая игра — новый, огромный мир.</p>
-            <p id="studio-p3" data-i18n="studio.p3"><strong>Samurai</strong> — первая большая игра.</p>
+            <p id="studio-p1" data-i18n="studio.p1">InterFex Games — независимая студия.</p>
+            <p id="studio-p2" data-i18n="studio.p2">Каждая игра — новый мир.</p>
+            <p id="studio-p3" data-i18n="studio.p3">Samurai — первая большая игра.</p>
         </div>
     </div>
 
     <div class="footer">
         <div class="footer-social">
-            <a href="https://t.me/interfexgames" target="_blank"><i class="fab fa-telegram"></i></a>
-            <a href="https://vk.com/interfex" target="_blank"><i class="fab fa-vk"></i></a>
-            <a href="https://www.youtube.com/watch?v=wk-pG71oGyE" target="_blank"><i class="fab fa-youtube"></i></a>
+            <a href="https://t.me/interfexgames" target="_blank" rel="noopener"><i class="fab fa-telegram"></i></a>
+            <a href="https://vk.com/interfex" target="_blank" rel="noopener"><i class="fab fa-vk"></i></a>
+            <a href="https://www.youtube.com/watch?v=wk-pG71oGyE" target="_blank" rel="noopener"><i class="fab fa-youtube"></i></a>
             <a href="#"><i class="fab fa-discord"></i></a>
         </div>
         <div class="footer-lang-switch">
             <div class="footer-lang-option" data-lang="ru">RUS</div>
             <div class="footer-lang-option" data-lang="en">ENG</div>
         </div>
-        <div class="footer-copyright">
-            <p>© 2026 InterFex Games | ⚔️🎮</p>
-        </div>
+        <div class="footer-copyright"><p>© 2026 InterFex Games | ⚔️🎮</p></div>
     </div>
 </div>
 
@@ -887,122 +940,147 @@
 const SUPABASE_URL = "https://jkpuvzbnhfrtvfogcqsx.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_JjASlTOacJh9BxJdgf7Tmg_t0DWkmHd";
 
-const supabaseClient = (window.supabase && SUPABASE_URL)
-    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-    : null;
-
-// ==================== СОСТОЯНИЕ ====================
+let sb = null;
 let currentUser = null;
 let isLoginMode = true;
 let currentLang = 'ru';
-let editingNewsId = null;
-let editingGameId = null;
-let cachedGames = [];
-let cachedNews = [];
-let cachedScreenshots = [];
-let cachedUsers = [];
-let cachedSettings = {};
-let pendingRenameUserId = null;
+let editingNewsId = null, editingGameId = null;
+let cachedGames = [], cachedNews = [], cachedScreenshots = [], cachedUsers = [], cachedSettings = {}, cachedAudit = [];
+let profileData = {};
+let inFlight = new Map();
 
-const CACHE_TTL = 30000;
+const $ = (id) => document.getElementById(id);
+
+// ==================== КЭШ + ДЕДУПЛИКАЦИЯ ====================
 const cache = {
     games: { data: null, ts: 0 },
     news: { data: null, ts: 0 },
     screenshots: { data: null, ts: 0 },
     settings: { data: null, ts: 0 },
 };
+const TTL = 60000;
 
-function isFresh(key) {
-    return cache[key].data && (Date.now() - cache[key].ts) < CACHE_TTL;
+async function swr(key, fetcher, onData) {
+    const c = cache[key];
+    const fresh = c.data && (Date.now() - c.ts < TTL);
+    if (fresh) { onData(c.data); return; }
+    if (c.data) onData(c.data); // stale — сразу отрисовать
+    try {
+        const data = await dedupe(key, fetcher);
+        cache[key] = { data, ts: Date.now() };
+        onData(data);
+    } catch (e) {
+        if (!c.data) onData(null);
+    }
 }
 
-// DOM-кэш
-const $ = (id) => document.getElementById(id);
+function dedupe(key, fn) {
+    if (inFlight.has(key)) return inFlight.get(key);
+    const p = Promise.resolve(fn()).finally(() => inFlight.delete(key));
+    inFlight.set(key, p);
+    return p;
+}
+
+function invalidateCache(key) {
+    if (cache[key]) cache[key].ts = 0;
+}
+
+// ==================== УТИЛИТЫ ====================
+function showToast(msg, type = 'info') {
+    document.querySelectorAll('.toast').forEach(t => t.remove());
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3500);
+}
+
+function esc(s) {
+    if (s == null) return '';
+    return String(s).replace(/[&<>"']/g, c =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function debounce(fn, ms = 180) {
+    let t;
+    return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); };
+}
+
+function idle(fn) {
+    if ('requestIdleCallback' in window) requestIdleCallback(fn, { timeout: 1500 });
+    else setTimeout(fn, 50);
+}
 
 // ==================== ПЕРЕВОДЫ ====================
-const translations = {
+const T = {
     ru: {
         'nav.home': 'ГЛАВНАЯ', 'nav.games': 'ИГРЫ', 'nav.news': 'НОВОСТИ',
         'nav.studio': 'СТУДИЯ', 'nav.dev': 'DEV', 'nav.login': 'ВХОД', 'nav.register': 'РЕГ',
         'hero.tagline': 'Игры, которые остаются в памяти. 🎮',
         'hero.ourGames': 'НАШИ ИГРЫ', 'hero.aboutStudio': 'О СТУДИИ',
         'games.title': 'НАШИ ПРОЕКТЫ', 'games.gallery': 'ГАЛЕРЕЯ',
-        'news.title': 'НОВОСТИ',
-        'studio.title': 'О СТУДИИ',
+        'news.title': 'НОВОСТИ', 'studio.title': 'О СТУДИИ',
         'studio.p1': '<strong>InterFex Games</strong> — независимая студия, основанная в 2025 году двумя школьниками. 🎮',
         'studio.p2': 'Каждая игра — новый, огромный мир.',
         'studio.p3': '<strong>Samurai</strong> — первая большая игра.',
-        'cookie.text': '🍪 Мы используем файлы cookie для улучшения работы сайта.',
+        'cookie.text': '🍪 Мы используем cookie для улучшения работы сайта.',
         'cookie.accept': 'Принять',
         'auth.loginTitle': 'ВХОД', 'auth.registerTitle': 'РЕГИСТРАЦИЯ',
-        'auth.loginPlaceholder': 'Логин или Email', 'auth.emailPlaceholder': 'Электронная почта',
+        'auth.loginPlaceholder': 'Логин или Email', 'auth.emailPlaceholder': 'Email',
         'auth.passPlaceholder': 'Пароль (мин. 6 симв.)',
-        'auth.termsPrefix': 'Я принимаю', 'auth.termsLink': 'условия пользования',
+        'auth.termsPrefix': 'Я принимаю', 'auth.termsLink': 'условия',
         'auth.loginBtn': 'Войти', 'auth.registerBtn': 'Зарегистрироваться',
         'auth.switchToRegister': 'Нет аккаунта? Регистрация', 'auth.switchToLogin': 'Уже есть аккаунт? Вход',
-        'common.close': 'Закрыть',
-        'terms.title': 'УСЛОВИЯ ПОЛЬЗОВАНИЯ',
-        'terms.p1': '<strong>1. Общие положения.</strong> Используя сайт, вы соглашаетесь с условиями.',
-        'terms.p2': '<strong>2. Регистрация.</strong> Укажите действующий email. Ответственность за данные — на вас.',
-        'terms.p3': '<strong>3. Конфиденциальность.</strong> Данные не передаются третьим лицам, кроме Supabase.',
-        'terms.p4': '<strong>4. Контент.</strong> Все материалы принадлежат InterFex Games.',
-        'terms.p5': '<strong>5. Обратная связь.</strong> Через социальные сети.',
+        'common.close': 'Закрыть', 'terms.title': 'УСЛОВИЯ',
         'profile.title': 'ПРОФИЛЬ',
-        'profile.login': '👤 Логин:', 'profile.email': '📧 Email:',
-        'profile.regDate': '📅 Регистрация:', 'profile.lastVisit': '🕐 Предыдущий визит:',
-        'profile.changeUsername': '✏️ Сменить логин',
-        'profile.newUsername': 'Новый логин (мин. 2 симв.)',
-        'profile.updateUsername': 'Обновить логин',
-        'profile.changePassword': '🔐 Сменить пароль',
-        'profile.newPassword': 'Новый пароль (мин. 6 симв.)',
-        'profile.updatePassword': 'Обновить пароль',
+        'profile.editPublic': '📝 ПУБЛИЧНЫЙ ПРОФИЛЬ',
+        'profile.displayName': 'Отображаемое имя',
+        'profile.bio': 'О себе (до 300 символов)',
+        'profile.saveProfile': 'Сохранить профиль',
+        'profile.account': '🔑 АККАУНТ',
+        'profile.login': 'Логин', 'profile.email': 'Email', 'profile.regDate': 'Регистрация',
+        'profile.newUsername': 'Новый логин', 'profile.updateUsername': 'Сменить логин',
+        'profile.newEmail': 'Новый email', 'profile.updateEmail': 'Сменить email',
+        'profile.newPassword': 'Новый пароль', 'profile.updatePassword': 'Сменить пароль',
+        'profile.privacy': '🔒 ПРИВАТНОСТЬ',
+        'profile.showEmail': 'Показывать email другим',
+        'profile.showLastVisit': 'Показывать последний визит',
+        'profile.danger': '⚠️ ОПАСНАЯ ЗОНА',
+        'profile.deleteAccount': 'Удалить аккаунт',
         'admin.title': 'АДМИН-ПАНЕЛЬ',
-        'admin.statUsers': 'ПОЛЬЗОВАТЕЛИ', 'admin.statAdmins': 'АДМИНЫ',
+        'admin.statUsers': 'ЮЗЕРЫ', 'admin.statAdmins': 'АДМИНЫ',
         'admin.statGames': 'ИГРЫ', 'admin.statNews': 'НОВОСТИ', 'admin.statScreens': 'СКРИНЫ',
         'admin.tabNews': '📰 Новости', 'admin.tabGames': '🎮 Игры',
         'admin.tabScreens': '🖼️ Скриншоты', 'admin.tabUsers': '👥 Пользователи',
-        'admin.tabSettings': '⚙️ Настройки',
+        'admin.tabSettings': '⚙️ Настройки', 'admin.tabAudit': '📜 Аудит',
         'admin.search': 'Поиск...',
-        'admin.addNews': '+ Добавить новость', 'admin.addGame': '+ Добавить игру',
+        'admin.addNews': '+ Новость', 'admin.addGame': '+ Игра',
         'admin.addScreenshot': 'Добавить скриншот',
-        'admin.newsTitleRu': 'Заголовок (RU)', 'admin.newsTitleEn': 'Title (EN) — опционально',
-        'admin.newsDate': 'Дата (напр. 17 МАЯ 2026)', 'admin.newsDateEn': 'Date (EN) — опционально',
-        'admin.newsContentRu': 'Текст (RU)', 'admin.newsContentEn': 'Text (EN) — опционально',
-        'admin.gameTitleRu': 'Название (RU)', 'admin.gameTitleEn': 'Title (EN) — опционально',
-        'admin.gameGenreRu': 'Жанр (RU)', 'admin.gameGenreEn': 'Genre (EN) — опционально',
-        'admin.gameDescRu': 'Описание (RU)', 'admin.gameDescEn': 'Description (EN) — опционально',
-        'admin.gameFeaturesRu': 'Фичи через запятую (RU)', 'admin.gameFeaturesEn': 'Features (EN) — опционально',
-        'admin.gameBadgeRu': 'Бейдж (RU)', 'admin.gameBadgeEn': 'Badge (EN) — опционально',
-        'admin.gameIcon': 'Иконка FA (fa-khanda)', 'admin.gameSort': 'Порядок (0 = первый)',
-        'admin.gameSecret': 'Секретный проект',
-        'admin.gameFeatured': 'Показывать на главной',
-        'admin.gameHidden': 'Скрыть от обычных пользователей',
-        'admin.ssUrl': 'URL картинки или загрузите файл',
-        'admin.ssLabelRu': 'Подпись (RU)', 'admin.ssLabelEn': 'Label (EN) — опционально',
         'admin.save': 'Сохранить', 'admin.cancel': 'Отмена',
-        'admin.saveSettings': 'Сохранить настройки',
-        'admin.settingsHint': 'Настройки применяются ко всем пользователям.',
-        'admin.heroTitle': 'Заголовок на главной', 'admin.heroTagline': 'Подзаголовок',
-        'admin.settingRu': 'RU', 'admin.settingEn': 'EN',
-        'toast.welcome': 'Добро пожаловать', 'toast.loggedOut': 'Вы вышли',
-        'toast.accountCreated': 'Аккаунт создан!',
-        'toast.usernameTaken': 'Этот логин уже занят',
-        'toast.usernameTooShort': 'Логин слишком короткий',
-        'toast.usernameUpdated': 'Логин обновлён',
-        'toast.passwordUpdated': 'Пароль обновлён',
-        'toast.banned': 'Ваш аккаунт заблокирован',
-        'toast.saved': 'Сохранено', 'toast.deleted': 'Удалено',
-        'toast.error': 'Ошибка',
-        'toast.noRights': 'Нет прав',
-        'toast.cannotSelf': 'Нельзя применить к себе',
-        'toast.userBanned': 'Пользователь заблокирован',
-        'toast.userUnbanned': 'Пользователь разблокирован',
-        'toast.confirmDelete': 'Удалить?',
+        'admin.saveSettings': 'Сохранить',
         'toast.fillFields': 'Заполните все поля',
         'toast.passTooShort': 'Пароль минимум 6 символов',
         'toast.invalidEmail': 'Введите корректный email',
         'toast.acceptTerms': 'Примите условия',
         'toast.userNotFound': 'Пользователь не найден',
+        'toast.welcome': 'Добро пожаловать',
+        'toast.loggedOut': 'Вы вышли',
+        'toast.accountCreated': 'Аккаунт создан!',
+        'toast.usernameTaken': 'Логин занят',
+        'toast.usernameTooShort': 'Логин слишком короткий',
+        'toast.usernameUpdated': 'Логин обновлён',
+        'toast.passwordUpdated': 'Пароль обновлён',
+        'toast.profileSaved': 'Профиль сохранён',
+        'toast.banned': 'Аккаунт заблокирован',
+        'toast.saved': 'Сохранено', 'toast.deleted': 'Удалено',
+        'toast.error': 'Ошибка', 'toast.noRights': 'Нет прав',
+        'toast.cannotSelf': 'Нельзя к себе',
+        'toast.userBanned': 'Забанен', 'toast.userUnbanned': 'Разбанен',
+        'toast.confirmDelete': 'Удалить?',
+        'toast.emailChangeSent': 'Письмо для подтверждения отправлено',
+        'toast.avatarUploaded': 'Аватар обновлён',
+        'toast.accountDeleted': 'Аккаунт удалён',
+        'toast.ownerOnly': 'Только для владельца',
     },
     en: {
         'nav.home': 'HOME', 'nav.games': 'GAMES', 'nav.news': 'NEWS',
@@ -1010,105 +1088,88 @@ const translations = {
         'hero.tagline': 'Games that stay in memory. 🎮',
         'hero.ourGames': 'OUR GAMES', 'hero.aboutStudio': 'ABOUT STUDIO',
         'games.title': 'OUR PROJECTS', 'games.gallery': 'GALLERY',
-        'news.title': 'NEWS',
-        'studio.title': 'ABOUT STUDIO',
-        'studio.p1': '<strong>InterFex Games</strong> is an independent studio founded in 2025 by two students. 🎮',
-        'studio.p2': 'Each game is a new, huge world.',
+        'news.title': 'NEWS', 'studio.title': 'ABOUT STUDIO',
+        'studio.p1': '<strong>InterFex Games</strong> — independent studio founded in 2025 by two students. 🎮',
+        'studio.p2': 'Each game is a new world.',
         'studio.p3': '<strong>Samurai</strong> is the first big game.',
         'cookie.text': '🍪 We use cookies to improve the site.',
         'cookie.accept': 'Accept',
         'auth.loginTitle': 'LOGIN', 'auth.registerTitle': 'REGISTER',
-        'auth.loginPlaceholder': 'Username or Email', 'auth.emailPlaceholder': 'Email address',
-        'auth.passPlaceholder': 'Password (min. 6 chars)',
-        'auth.termsPrefix': 'I accept', 'auth.termsLink': 'terms of use',
+        'auth.loginPlaceholder': 'Username or Email', 'auth.emailPlaceholder': 'Email',
+        'auth.passPlaceholder': 'Password (min. 6)',
+        'auth.termsPrefix': 'I accept', 'auth.termsLink': 'terms',
         'auth.loginBtn': 'Login', 'auth.registerBtn': 'Register',
-        'auth.switchToRegister': 'No account? Register', 'auth.switchToLogin': 'Already have an account? Login',
-        'common.close': 'Close',
-        'terms.title': 'TERMS OF USE',
-        'terms.p1': '<strong>1. General.</strong> By using the site, you agree to these terms.',
-        'terms.p2': '<strong>2. Registration.</strong> Provide a valid email. You are responsible for your data.',
-        'terms.p3': '<strong>3. Privacy.</strong> Data is not shared with third parties except Supabase.',
-        'terms.p4': '<strong>4. Content.</strong> All materials belong to InterFex Games.',
-        'terms.p5': '<strong>5. Contact.</strong> Via social media.',
+        'auth.switchToRegister': 'No account? Register', 'auth.switchToLogin': 'Already have account? Login',
+        'common.close': 'Close', 'terms.title': 'TERMS',
         'profile.title': 'PROFILE',
-        'profile.login': '👤 Login:', 'profile.email': '📧 Email:',
-        'profile.regDate': '📅 Registered:', 'profile.lastVisit': '🕐 Previous visit:',
-        'profile.changeUsername': '✏️ Change username',
-        'profile.newUsername': 'New username (min. 2 chars)',
-        'profile.updateUsername': 'Update username',
-        'profile.changePassword': '🔐 Change password',
-        'profile.newPassword': 'New password (min. 6 chars)',
-        'profile.updatePassword': 'Update password',
+        'profile.editPublic': '📝 PUBLIC PROFILE',
+        'profile.displayName': 'Display name',
+        'profile.bio': 'Bio (max 300 chars)',
+        'profile.saveProfile': 'Save profile',
+        'profile.account': '🔑 ACCOUNT',
+        'profile.login': 'Login', 'profile.email': 'Email', 'profile.regDate': 'Registered',
+        'profile.newUsername': 'New username', 'profile.updateUsername': 'Change username',
+        'profile.newEmail': 'New email', 'profile.updateEmail': 'Change email',
+        'profile.newPassword': 'New password', 'profile.updatePassword': 'Change password',
+        'profile.privacy': '🔒 PRIVACY',
+        'profile.showEmail': 'Show email to others',
+        'profile.showLastVisit': 'Show last visit',
+        'profile.danger': '⚠️ DANGER ZONE',
+        'profile.deleteAccount': 'Delete account',
         'admin.title': 'ADMIN PANEL',
         'admin.statUsers': 'USERS', 'admin.statAdmins': 'ADMINS',
         'admin.statGames': 'GAMES', 'admin.statNews': 'NEWS', 'admin.statScreens': 'SCREENS',
         'admin.tabNews': '📰 News', 'admin.tabGames': '🎮 Games',
         'admin.tabScreens': '🖼️ Screenshots', 'admin.tabUsers': '👥 Users',
-        'admin.tabSettings': '⚙️ Settings',
+        'admin.tabSettings': '⚙️ Settings', 'admin.tabAudit': '📜 Audit',
         'admin.search': 'Search...',
-        'admin.addNews': '+ Add news', 'admin.addGame': '+ Add game',
+        'admin.addNews': '+ News', 'admin.addGame': '+ Game',
         'admin.addScreenshot': 'Add screenshot',
-        'admin.newsTitleRu': 'Title (RU)', 'admin.newsTitleEn': 'Title (EN) — optional',
-        'admin.newsDate': 'Date (e.g. 17 MAY 2026)', 'admin.newsDateEn': 'Date (EN) — optional',
-        'admin.newsContentRu': 'Text (RU)', 'admin.newsContentEn': 'Text (EN) — optional',
-        'admin.gameTitleRu': 'Title (RU)', 'admin.gameTitleEn': 'Title (EN) — optional',
-        'admin.gameGenreRu': 'Genre (RU)', 'admin.gameGenreEn': 'Genre (EN) — optional',
-        'admin.gameDescRu': 'Description (RU)', 'admin.gameDescEn': 'Description (EN) — optional',
-        'admin.gameFeaturesRu': 'Features comma-separated (RU)', 'admin.gameFeaturesEn': 'Features (EN) — optional',
-        'admin.gameBadgeRu': 'Badge (RU)', 'admin.gameBadgeEn': 'Badge (EN) — optional',
-        'admin.gameIcon': 'FA icon (fa-khanda)', 'admin.gameSort': 'Order (0 = first)',
-        'admin.gameSecret': 'Secret project',
-        'admin.gameFeatured': 'Show on home',
-        'admin.gameHidden': 'Hide from regular users',
-        'admin.ssUrl': 'Image URL or upload a file',
-        'admin.ssLabelRu': 'Label (RU)', 'admin.ssLabelEn': 'Label (EN) — optional',
         'admin.save': 'Save', 'admin.cancel': 'Cancel',
-        'admin.saveSettings': 'Save settings',
-        'admin.settingsHint': 'Settings apply to all users.',
-        'admin.heroTitle': 'Hero title', 'admin.heroTagline': 'Hero tagline',
-        'admin.settingRu': 'RU', 'admin.settingEn': 'EN',
-        'toast.welcome': 'Welcome', 'toast.loggedOut': 'Logged out',
+        'admin.saveSettings': 'Save',
+        'toast.fillFields': 'Fill all fields',
+        'toast.passTooShort': 'Password min 6 chars',
+        'toast.invalidEmail': 'Invalid email',
+        'toast.acceptTerms': 'Accept terms',
+        'toast.userNotFound': 'User not found',
+        'toast.welcome': 'Welcome',
+        'toast.loggedOut': 'Logged out',
         'toast.accountCreated': 'Account created!',
-        'toast.usernameTaken': 'Username already taken',
+        'toast.usernameTaken': 'Username taken',
         'toast.usernameTooShort': 'Username too short',
         'toast.usernameUpdated': 'Username updated',
         'toast.passwordUpdated': 'Password updated',
-        'toast.banned': 'Your account is banned',
+        'toast.profileSaved': 'Profile saved',
+        'toast.banned': 'Account banned',
         'toast.saved': 'Saved', 'toast.deleted': 'Deleted',
-        'toast.error': 'Error',
-        'toast.noRights': 'No permission',
-        'toast.cannotSelf': 'Cannot apply to yourself',
-        'toast.userBanned': 'User banned',
-        'toast.userUnbanned': 'User unbanned',
+        'toast.error': 'Error', 'toast.noRights': 'No permission',
+        'toast.cannotSelf': 'Cannot apply to self',
+        'toast.userBanned': 'Banned', 'toast.userUnbanned': 'Unbanned',
         'toast.confirmDelete': 'Delete?',
-        'toast.fillFields': 'Fill in all fields',
-        'toast.passTooShort': 'Password at least 6 chars',
-        'toast.invalidEmail': 'Enter a valid email',
-        'toast.acceptTerms': 'Accept the terms',
-        'toast.userNotFound': 'User not found',
+        'toast.emailChangeSent': 'Confirmation email sent',
+        'toast.avatarUploaded': 'Avatar updated',
+        'toast.accountDeleted': 'Account deleted',
+        'toast.ownerOnly': 'Owner only',
     }
 };
 
-function t(key) {
-    return (translations[currentLang] && translations[currentLang][key]) || translations.ru[key] || key;
-}
+function t(key) { return (T[currentLang] && T[currentLang][key]) || T.ru[key] || key; }
 
 function applyTranslations() {
     document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        const val = t(key);
-        if (val.includes('<')) el.innerHTML = val;
-        else el.textContent = val;
+        const val = t(el.getAttribute('data-i18n'));
+        if (val.includes('<')) el.innerHTML = val; else el.textContent = val;
     });
     document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
         el.placeholder = t(el.getAttribute('data-i18n-placeholder'));
     });
-    // Кнопка отправки формы авторизации
-    $('authSubmitBtn').textContent = isLoginMode ? t('auth.loginBtn') : t('auth.registerBtn');
-    $('switchFormBtn').textContent = isLoginMode ? t('auth.switchToRegister') : t('auth.switchToLogin');
-    $('modalTitle').innerHTML = isLoginMode
-        ? `<i class="fas fa-key"></i> ${t('auth.loginTitle')}`
-        : `<i class="fas fa-user-plus"></i> ${t('auth.registerTitle')}`;
+    if ($('authSubmitBtn')) {
+        $('authSubmitBtn').textContent = isLoginMode ? t('auth.loginBtn') : t('auth.registerBtn');
+        $('switchFormBtn').textContent = isLoginMode ? t('auth.switchToRegister') : t('auth.switchToLogin');
+        $('modalTitle').innerHTML = isLoginMode
+            ? `<i class="fas fa-key"></i> ${t('auth.loginTitle')}`
+            : `<i class="fas fa-user-plus"></i> ${t('auth.registerTitle')}`;
+    }
 }
 
 function getLocalized(obj, field) {
@@ -1134,121 +1195,104 @@ function setLanguage(lang) {
         o.classList.toggle('active', o.getAttribute('data-lang') === lang));
     applyTranslations();
     applySettings();
-    // Перерисовать динамический контент из кэша
-    if (document.getElementById('home-page').classList.contains('active')) renderHomeGames();
-    if (document.getElementById('games-page').classList.contains('active')) renderPublicGames();
-    if (document.getElementById('news-page').classList.contains('active')) renderPublicNews();
-    if (currentUser) updateUI();
-    if ($('devModal').classList.contains('active')) refreshAdminStats();
+    // Перерисовать всё из кэша
+    if (cache.games.data) {
+        renderHomeGames();
+        if ($('games-page').classList.contains('active')) renderPublicGames();
+    }
+    if (cache.news.data && $('news-page').classList.contains('active')) renderPublicNews();
+    if (cache.screenshots.data && $('gallery-public').style.display !== 'none') renderPublicScreenshots();
+    if (currentUser) updateNavbar();
 }
 
 function detectLanguage() {
-    const saved = localStorage.getItem('interfex_language');
-    if (saved && ['ru', 'en'].includes(saved)) return saved;
-    return navigator.language.startsWith('ru') ? 'ru' : 'en';
-}
-
-// ==================== УТИЛИТЫ ====================
-function showToast(msg, type = 'info') {
-    document.querySelectorAll('.toast').forEach(t => t.remove());
-    const toast = document.createElement('div');
-    toast.className = `toast ${type}`;
-    toast.textContent = msg;
-    document.body.appendChild(toast);
-    setTimeout(() => toast.remove(), 3500);
-}
-
-function escapeHtml(s) {
-    if (s == null) return '';
-    return String(s).replace(/[&<>"']/g, c =>
-        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
-
-function debounce(fn, ms = 200) {
-    let timer;
-    return function (...args) {
-        clearTimeout(timer);
-        timer = setTimeout(() => fn.apply(this, args), ms);
-    };
+    const s = localStorage.getItem('interfex_language');
+    if (s && ['ru', 'en'].includes(s)) return s;
+    return navigator.language?.startsWith('ru') ? 'ru' : 'en';
 }
 
 // ==================== АВТОРИЗАЦИЯ ====================
 async function initAuth() {
-    if (!supabaseClient) return;
+    if (!sb) return;
     try {
-        const { data: { session } } = await supabaseClient.auth.getSession();
-        if (session?.user) await setCurrentUser(session.user);
-
-        supabaseClient.auth.onAuthStateChange(async (_e, session) => {
-            if (session?.user) await setCurrentUser(session.user);
-            else { currentUser = null; updateUI(); }
+        const { data: { session } } = await sb.auth.getSession();
+        if (session?.user) await loadCurrentUser(session.user);
+        sb.auth.onAuthStateChange(async (_e, session) => {
+            if (session?.user) await loadCurrentUser(session.user);
+            else { currentUser = null; updateNavbar(); }
         });
-    } catch (e) { console.error(e); }
+    } catch (e) { /* ignore */ }
 }
 
-async function setCurrentUser(user) {
+async function loadCurrentUser(user) {
     // Проверка бана
     try {
-        const { data: banned } = await supabaseClient.rpc('am_i_banned');
+        const { data: banned } = await sb.rpc('am_i_banned');
         if (banned) {
-            await supabaseClient.auth.signOut();
+            await sb.auth.signOut();
             showToast(t('toast.banned'), 'error');
-            currentUser = null; updateUI(); return;
+            currentUser = null; updateNavbar(); return;
         }
     } catch (e) { /* ignore */ }
 
-    // Логин из profiles (актуальный), fallback на metadata
-    let username = user.user_metadata?.username || user.email?.split('@')[0] || 'user';
+    // Профиль
+    let profile = null;
     try {
-        const { data: prof } = await supabaseClient
-            .from('profiles').select('username').eq('id', user.id).maybeSingle();
-        if (prof?.username) username = prof.username;
+        const { data } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
+        profile = data;
     } catch (e) { /* ignore */ }
+    profileData = profile || {};
 
-    let isAdmin = false;
+    // Роль
+    let role = 'user';
     try {
-        const { data } = await supabaseClient
-            .from('user_roles').select('role').eq('user_id', user.id).maybeSingle();
-        isAdmin = data?.role === 'admin';
+        const { data } = await sb.from('user_roles').select('role').eq('user_id', user.id).maybeSingle();
+        if (data?.role) role = data.role;
     } catch (e) { /* ignore */ }
 
     currentUser = {
-        id: user.id, login: username, email: user.email,
-        isAdmin, registeredAt: user.created_at,
+        id: user.id,
+        login: profile?.username || user.user_metadata?.username || user.email?.split('@')[0] || 'user',
+        displayName: profile?.display_name || null,
+        avatarUrl: profile?.avatar_url || null,
+        email: user.email,
+        role,
+        isAdmin: role === 'admin' || role === 'owner',
+        isOwner: role === 'owner',
+        registeredAt: user.created_at,
     };
-    updateUI();
+    updateNavbar();
+
+    // Фоновое обновление last_seen
+    idle(() => sb.rpc('touch_last_seen').catch(() => {}));
 }
 
 async function resolveEmail(loginOrEmail) {
     if (loginOrEmail.includes('@')) return loginOrEmail;
     try {
-        const { data, error } = await supabaseClient
-            .rpc('get_email_by_username', { uname: loginOrEmail });
-        if (error) return null;
+        const { data } = await sb.rpc('get_email_by_username', { uname: loginOrEmail });
         return data;
     } catch (e) { return null; }
 }
 
 async function login(loginOrEmail, password) {
-    if (!supabaseClient) return false;
+    if (!sb) return false;
     const email = await resolveEmail(loginOrEmail);
     if (!email) { showToast(t('toast.userNotFound'), 'error'); return false; }
-
-    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
     if (error) { showToast(error.message, 'error'); return false; }
     showToast(`${t('toast.welcome')}, ${data.user.user_metadata?.username || email}!`, 'success');
     return true;
 }
 
 async function register(username, email, password) {
-    if (!supabaseClient) return false;
+    if (!sb) return false;
     try {
-        const { data: existing } = await supabaseClient
-            .from('profiles').select('username').ilike('username', username).maybeSingle();
+        const { data: existing } = await sb.from('profiles')
+            .select('username').ilike('username', username).maybeSingle();
         if (existing) { showToast(t('toast.usernameTaken'), 'error'); return false; }
     } catch (e) { /* ignore */ }
-
-    const { error } = await supabaseClient.auth.signUp({
+    const { error } = await sb.auth.signUp({
         email, password, options: { data: { username } }
     });
     if (error) { showToast(error.message, 'error'); return false; }
@@ -1256,26 +1300,28 @@ async function register(username, email, password) {
     return true;
 }
 
-async function updatePassword(newPassword) {
-    if (!supabaseClient) return false;
-    const { error } = await supabaseClient.auth.updateUser({ password: newPassword });
-    if (error) { showToast(error.message, 'error'); return false; }
-    showToast(t('toast.passwordUpdated'), 'success');
-    return true;
-}
-
 async function logout() {
-    if (supabaseClient) await supabaseClient.auth.signOut();
-    currentUser = null; updateUI();
+    if (sb) await sb.auth.signOut();
+    currentUser = null; updateNavbar();
     showToast(t('toast.loggedOut'), 'info');
 }
 
-function updateUI() {
+function updateNavbar() {
     if (currentUser) {
         $('authButtons').style.display = 'none';
         $('userPanel').style.display = 'flex';
-        const badge = currentUser.isAdmin ? '<span class="badge-admin">ADMIN</span>' : '';
-        $('userGreeting').innerHTML = `<i class="fas fa-user-circle"></i> ${escapeHtml(currentUser.login)}${badge}`;
+
+        const badges = [];
+        if (currentUser.isOwner) badges.push('<span class="badge-owner">👑 OWNER</span>');
+        else if (currentUser.isAdmin) badges.push('<span class="badge-admin">ADMIN</span>');
+
+        const name = currentUser.displayName || currentUser.login;
+        $('userGreeting').innerHTML = `<i class="fas fa-user-circle"></i> ${esc(name)} ${badges.join('')}`;
+
+        const av = $('profileBtn');
+        if (currentUser.avatarUrl) av.innerHTML = `<img src="${esc(currentUser.avatarUrl)}" alt="">`;
+        else av.textContent = (name[0] || '?').toUpperCase();
+
         $('devPanelBtn').style.display = currentUser.isAdmin ? 'flex' : 'none';
     } else {
         $('authButtons').style.display = 'flex';
@@ -1284,213 +1330,303 @@ function updateUI() {
     }
 }
 
+// ==================== ПРОФИЛЬ ====================
 function showProfile() {
     if (!currentUser) return;
-    $('profileLogin').innerText = currentUser.login;
-    $('profileEmail').innerText = currentUser.email || '—';
-    $('profileRegDate').innerText = currentUser.registeredAt
+    const name = currentUser.displayName || currentUser.login;
+
+    $('profileDisplayName').textContent = name;
+    $('profileUsername').textContent = '@' + currentUser.login;
+    $('currentLogin').textContent = currentUser.login;
+    $('currentEmail').textContent = currentUser.email || '—';
+    $('currentRegDate').textContent = currentUser.registeredAt
         ? new Date(currentUser.registeredAt).toLocaleDateString(currentLang) : '—';
-    const prev = localStorage.getItem('interfex_last_visit');
-    $('profileLastVisit').innerText = prev
-        ? new Date(prev).toLocaleString(currentLang) : '—';
-    localStorage.setItem('interfex_last_visit', new Date().toISOString());
+
+    // Аватар
+    const av = $('profileAvatar');
+    if (currentUser.avatarUrl) av.innerHTML = `<img src="${esc(currentUser.avatarUrl)}" alt="">`;
+    else av.textContent = (name[0] || '?').toUpperCase();
+
+    // Формы
+    $('editDisplayName').value = profileData.display_name || '';
+    $('editBio').value = profileData.bio || '';
     $('newUsernameInput').value = '';
+    $('newEmailInput').value = '';
     $('newPasswordInput').value = '';
-    $('changeUsernameError').innerText = '';
-    $('changePassError').innerText = '';
+
+    ['changeUsernameError', 'changeEmailError', 'changePassError'].forEach(id => $(id).innerText = '');
+
+    // Тоглы
+    $('toggleShowEmail').classList.toggle('active', !!profileData.show_email);
+    $('toggleShowVisit').classList.toggle('active', profileData.show_last_visit !== false);
+
     openModal('profileModal');
 }
+
+function pickAvatar() {
+    $('avatarFile').click();
+}
+
+$('avatarFile').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file || !currentUser) return;
+    if (file.size > 2 * 1024 * 1024) { showToast('Файл больше 2MB', 'error'); return; }
+
+    try {
+        const ext = file.name.split('.').pop().toLowerCase();
+        const path = `${currentUser.id}/avatar-${Date.now()}.${ext}`;
+        const { error: upErr } = await sb.storage.from('avatars').upload(path, file, { upsert: true });
+        if (upErr) throw upErr;
+        const { data: { publicUrl } } = sb.storage.from('avatars').getPublicUrl(path);
+
+        // Обновить профиль
+        await sb.from('profiles').update({ avatar_url: publicUrl }).eq('id', currentUser.id);
+        currentUser.avatarUrl = publicUrl;
+        profileData.avatar_url = publicUrl;
+
+        $('profileAvatar').innerHTML = `<img src="${esc(publicUrl)}" alt="">`;
+        updateNavbar();
+        showToast(t('toast.avatarUploaded'), 'success');
+    } catch (err) {
+        showToast(err.message || t('toast.error'), 'error');
+    }
+    e.target.value = '';
+});
+
+$('saveProfileBtn').onclick = async () => {
+    const displayName = $('editDisplayName').value.trim();
+    const bio = $('editBio').value.trim();
+
+    try {
+        const { error } = await sb.rpc('update_my_profile', {
+            p_display_name: displayName,
+            p_bio: bio,
+            p_language: currentLang,
+            p_show_email: $('toggleShowEmail').classList.contains('active'),
+            p_show_last_visit: $('toggleShowVisit').classList.contains('active'),
+            p_avatar_url: currentUser.avatarUrl || ''
+        });
+        if (error) throw error;
+        profileData.display_name = displayName || null;
+        profileData.bio = bio || null;
+        currentUser.displayName = displayName || null;
+        $('profileDisplayName').textContent = displayName || currentUser.login;
+        updateNavbar();
+        showToast(t('toast.profileSaved'), 'success');
+    } catch (e) {
+        showToast(e.message || t('toast.error'), 'error');
+    }
+};
+
+$('changeUsernameBtn').onclick = async () => {
+    const newName = $('newUsernameInput').value.trim();
+    const err = $('changeUsernameError');
+    if (newName.length < 2) { err.innerText = t('toast.usernameTooShort'); return; }
+    err.innerText = '';
+    try {
+        const { error } = await sb.rpc('set_my_username', { new_username: newName });
+        if (error) throw error;
+        currentUser.login = newName;
+        $('currentLogin').textContent = newName;
+        $('profileUsername').textContent = '@' + newName;
+        $('newUsernameInput').value = '';
+        updateNavbar();
+        showToast(t('toast.usernameUpdated'), 'success');
+    } catch (e) { err.innerText = e.message || t('toast.error'); }
+};
+
+$('changeEmailBtn').onclick = async () => {
+    const newEmail = $('newEmailInput').value.trim();
+    const err = $('changeEmailError');
+    if (!newEmail.includes('@')) { err.innerText = t('toast.invalidEmail'); return; }
+    err.innerText = '';
+    try {
+        const { error } = await sb.auth.updateUser({ email: newEmail });
+        if (error) throw error;
+        $('newEmailInput').value = '';
+        showToast(t('toast.emailChangeSent'), 'success');
+    } catch (e) { err.innerText = e.message || t('toast.error'); }
+};
+
+$('changePassBtn').onclick = async () => {
+    const newPass = $('newPasswordInput').value.trim();
+    const err = $('changePassError');
+    if (newPass.length < 6) { err.innerText = t('toast.passTooShort'); return; }
+    err.innerText = '';
+    try {
+        const { error } = await sb.auth.updateUser({ password: newPass });
+        if (error) throw error;
+        $('newPasswordInput').value = '';
+        showToast(t('toast.passwordUpdated'), 'success');
+    } catch (e) { err.innerText = e.message || t('toast.error'); }
+};
+
+// Тоглы приватности (сохраняются при следующем нажатии saveProfileBtn)
+$('toggleShowEmail').onclick = () => $('toggleShowEmail').classList.toggle('active');
+$('toggleShowVisit').onclick = () => $('toggleShowVisit').classList.toggle('active');
+
+$('deleteAccountBtn').onclick = async () => {
+    if (!confirm('Удалить аккаунт безвозвратно?')) return;
+    if (!confirm('Точно? Это действие нельзя отменить.')) return;
+    try {
+        const { error } = await sb.rpc('delete_my_account');
+        if (error) throw error;
+        await sb.auth.signOut();
+        currentUser = null; updateNavbar();
+        closeModal('profileModal');
+        showToast(t('toast.accountDeleted'), 'success');
+    } catch (e) { showToast(e.message || t('toast.error'), 'error'); }
+};
 
 // ==================== МОДАЛЫ ====================
 function openModal(id) { $(id).classList.add('active'); }
 function closeModal(id) { $(id).classList.remove('active'); }
 
 // ==================== НАВИГАЦИЯ ====================
-const pages = {
-    home: $('home-page'), games: $('games-page'),
-    news: $('news-page'), studio: $('studio-page'),
-};
+const pages = { home: $('home-page'), games: $('games-page'),
+                news: $('news-page'), studio: $('studio-page') };
 
-function showPage(pageId) {
+function showPage(id) {
     Object.values(pages).forEach(p => p && p.classList.remove('active'));
-    if (pages[pageId]) pages[pageId].classList.add('active');
-    document.querySelectorAll('.nav-btn[data-page]').forEach(btn =>
-        btn.classList.toggle('active', btn.getAttribute('data-page') === pageId));
+    if (pages[id]) pages[id].classList.add('active');
+    document.querySelectorAll('.nav-btn[data-page]').forEach(b =>
+        b.classList.toggle('active', b.getAttribute('data-page') === id));
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    if (pageId === 'home') loadHomeGames();
-    if (pageId === 'games') loadPublicGames();
-    if (pageId === 'news') loadPublicNews();
+    if (id === 'home') loadHomeGames();
+    if (id === 'games') loadPublicGames();
+    if (id === 'news') loadPublicNews();
 }
 
-// ==================== ЗАГРУЗКА КОНТЕНТА ====================
-async function loadSettings(force = false) {
-    if (!force && isFresh('settings')) { applySettings(); return; }
-    try {
-        const { data } = await supabaseClient.from('site_settings').select('*');
-        const map = {};
-        (data || []).forEach(s => map[s.key] = s);
-        cachedSettings = map;
-        cache.settings = { data: map, ts: Date.now() };
+// ==================== ПУБЛИЧНЫЙ КОНТЕНТ ====================
+async function loadSettings() {
+    await swr('settings', async () => {
+        const { data } = await sb.from('site_settings').select('*');
+        const m = {};
+        (data || []).forEach(s => m[s.key] = s);
+        return m;
+    }, (data) => {
+        cachedSettings = data || {};
         applySettings();
-    } catch (e) { /* ignore */ }
+    });
 }
 
 function applySettings() {
     const title = getSetting('hero_title');
     if (title) $('hero-title').textContent = title;
-
-    const tagline = getSetting('hero_tagline');
-    if (tagline) $('hero-tagline').textContent = tagline;
-
-    const p1 = getSetting('studio_p1');
-    if (p1) $('studio-p1').innerHTML = p1;
-    const p2 = getSetting('studio_p2');
-    if (p2) $('studio-p2').innerHTML = p2;
-    const p3 = getSetting('studio_p3');
-    if (p3) $('studio-p3').innerHTML = p3;
+    const tag = getSetting('hero_tagline');
+    if (tag) $('hero-tagline').textContent = tag;
+    const p1 = getSetting('studio_p1'); if (p1) $('studio-p1').innerHTML = p1;
+    const p2 = getSetting('studio_p2'); if (p2) $('studio-p2').innerHTML = p2;
+    const p3 = getSetting('studio_p3'); if (p3) $('studio-p3').innerHTML = p3;
 }
 
-function renderGameCard(game, compact = false) {
-    const features = (currentLang === 'en' && game.features_en?.length)
-        ? game.features_en : (game.features || []);
-    const featuresHtml = features.map(f => `<div class="feature">${escapeHtml(f)}</div>`).join('');
-    const title = getLocalized(game, 'title');
-    const genre = getLocalized(game, 'genre');
-    const desc = getLocalized(game, 'description');
-    const badge = getLocalized(game, 'badge');
+function renderGameCard(g, compact = false) {
+    const features = (currentLang === 'en' && g.features_en?.length) ? g.features_en : (g.features || []);
+    const featHtml = features.map(f => `<div class="feature">${esc(f)}</div>`).join('');
+    const title = getLocalized(g, 'title');
+    const genre = getLocalized(g, 'genre');
+    const desc = getLocalized(g, 'description');
+    const badge = getLocalized(g, 'badge');
+    const cls = ['game-card'];
+    if (g.is_secret) cls.push('secret');
+    if (g.is_hidden) cls.push('is-hidden-card');
 
-    const titleStyle = game.is_secret
+    const titleStyle = g.is_secret
         ? 'background:linear-gradient(135deg,#fff,#0033ff);-webkit-background-clip:text;background-clip:text;color:transparent;'
         : 'background:linear-gradient(135deg,#fff,#ff0033);-webkit-background-clip:text;background-clip:text;color:transparent;';
-    const iconColor = game.is_secret ? '#0033ff' : '#ff0033';
-    const classes = ['game-card'];
-    if (game.is_secret) classes.push('secret');
-    if (game.is_hidden) classes.push('is-hidden-card');
+    const iconColor = g.is_secret ? '#0033ff' : '#ff0033';
+    const hiddenBadge = (g.is_hidden && currentUser?.isAdmin) ? ' <span class="badge-hidden">HIDDEN</span>' : '';
 
-    const hiddenBadge = (game.is_hidden && currentUser?.isAdmin)
-        ? ' <span class="badge-hidden">HIDDEN</span>' : '';
-
-    return `
-        <div class="${classes.join(' ')}" style="${compact ? 'margin-bottom:1.4rem;' : ''}">
-            <div class="game-icon" style="color:${iconColor};"><i class="fas ${escapeHtml(game.icon || 'fa-gamepad')}"></i></div>
-            <div class="game-title" style="${titleStyle}">${escapeHtml(title)}${hiddenBadge}</div>
-            ${genre ? `<div class="game-genre">${escapeHtml(genre)}</div>` : ''}
-            ${desc ? `<div class="game-desc">${escapeHtml(desc)}</div>` : ''}
-            ${featuresHtml ? `<div class="game-features">${featuresHtml}</div>` : ''}
-            ${badge ? `<div class="game-badge-bottom">${escapeHtml(badge)}</div>` : ''}
-        </div>
-    `;
+    return `<div class="${cls.join(' ')}" style="${compact ? 'margin-bottom:1.3rem;' : ''}">
+        <div class="game-icon" style="color:${iconColor};"><i class="fas ${esc(g.icon || 'fa-gamepad')}"></i></div>
+        <div class="game-title" style="${titleStyle}">${esc(title)}${hiddenBadge}</div>
+        ${genre ? `<div class="game-genre">${esc(genre)}</div>` : ''}
+        ${desc ? `<div class="game-desc">${esc(desc)}</div>` : ''}
+        ${featHtml ? `<div class="game-features">${featHtml}</div>` : ''}
+        ${badge ? `<div class="game-badge-bottom">${esc(badge)}</div>` : ''}
+    </div>`;
 }
 
-async function loadHomeGames(force = false) {
-    const grid = $('home-games-grid');
-    if (!force && isFresh('games') && cache.games.data) {
-        renderHomeGames();
-        return;
-    }
-    try {
-        const { data, error } = await supabaseClient
-            .from('games').select('*')
-            .eq('is_featured', true)
+async function loadHomeGames() {
+    await swr('games', async () => {
+        const { data, error } = await sb.from('games').select('*')
             .order('sort_order', { ascending: true })
             .order('created_at', { ascending: true });
         if (error) throw error;
-        cache.games = { data: data || [], ts: Date.now() };
+        return data || [];
+    }, (data) => {
         cachedGames = data || [];
         renderHomeGames();
-    } catch (e) {
-        grid.innerHTML = '<div class="admin-empty">Error</div>';
-    }
+    });
 }
 
 function renderHomeGames() {
     const grid = $('home-games-grid');
     const featured = (cache.games.data || []).filter(g =>
         g.is_featured && (!g.is_hidden || currentUser?.isAdmin));
-    if (!featured.length) {
-        grid.innerHTML = '<div class="admin-empty">—</div>';
-        return;
-    }
-    const frag = document.createDocumentFragment();
+    if (!featured.length) { grid.innerHTML = '<div class="admin-empty">—</div>'; return; }
     const tmp = document.createElement('div');
     tmp.innerHTML = featured.map(g => renderGameCard(g, false)).join('');
-    while (tmp.firstChild) frag.appendChild(tmp.firstChild);
     grid.innerHTML = '';
-    grid.appendChild(frag);
+    grid.appendChild(document.createDocumentFragment());
+    while (tmp.firstChild) grid.appendChild(tmp.firstChild);
 }
 
-async function loadPublicGames(force = false) {
-    const container = $('games-list-public');
-    if (!force && isFresh('games') && cache.games.data) {
-        renderPublicGames();
-        await loadPublicScreenshots();
-        return;
-    }
-    try {
-        const { data, error } = await supabaseClient
-            .from('games').select('*')
+async function loadPublicGames() {
+    await swr('games', async () => {
+        const { data, error } = await sb.from('games').select('*')
             .order('sort_order', { ascending: true })
             .order('is_secret', { ascending: false })
             .order('created_at', { ascending: true });
         if (error) throw error;
-        cache.games = { data: data || [], ts: Date.now() };
+        return data || [];
+    }, (data) => {
         cachedGames = data || [];
         renderPublicGames();
-        await loadPublicScreenshots();
-    } catch (e) {
-        container.innerHTML = '<div class="admin-empty">Error</div>';
-    }
+    });
+    await loadPublicScreenshots();
 }
 
 function renderPublicGames() {
     const container = $('games-list-public');
     const games = (cache.games.data || []).filter(g => !g.is_hidden || currentUser?.isAdmin);
-    if (!games.length) {
-        container.innerHTML = '<div class="admin-empty">—</div>';
-        return;
-    }
+    if (!games.length) { container.innerHTML = '<div class="admin-empty">—</div>'; return; }
     const tmp = document.createElement('div');
     tmp.innerHTML = games.map(g => renderGameCard(g, true)).join('');
     container.innerHTML = '';
     while (tmp.firstChild) container.appendChild(tmp.firstChild);
 }
 
-async function loadPublicScreenshots(force = false) {
-    try {
-        if (!force && isFresh('screenshots') && cache.screenshots.data) {
-            renderPublicScreenshots();
-            return;
-        }
-        const { data, error } = await supabaseClient
-            .from('screenshots').select('*')
+async function loadPublicScreenshots() {
+    await swr('screenshots', async () => {
+        const { data, error } = await sb.from('screenshots').select('*')
             .order('created_at', { ascending: true });
         if (error) throw error;
-        cache.screenshots = { data: data || [], ts: Date.now() };
+        return data || [];
+    }, (data) => {
         cachedScreenshots = data || [];
         renderPublicScreenshots();
-    } catch (e) { /* ignore */ }
+    });
 }
 
 function renderPublicScreenshots() {
     const data = cache.screenshots.data || [];
-    const wrap = $('gallery-public');
-    const grid = $('screenshots-grid-public');
+    const wrap = $('gallery-public'), grid = $('screenshots-grid-public');
     if (!data.length) { wrap.style.display = 'none'; return; }
     wrap.style.display = 'block';
+
     const tmp = document.createElement('div');
     tmp.innerHTML = data.map(s => {
         const label = getLocalized(s, 'label');
-        return `
-            <div class="screenshot-card" data-url="${escapeHtml(s.image_url)}">
-                <img class="screenshot-img" src="${escapeHtml(s.image_url)}" alt="${escapeHtml(label)}" loading="lazy" decoding="async">
-                <div class="screenshot-label">${escapeHtml(label)}</div>
-            </div>
-        `;
+        return `<div class="screenshot-card" data-url="${esc(s.image_url)}">
+            <img class="screenshot-img" src="${esc(s.image_url)}" alt="${esc(label)}" loading="lazy" decoding="async">
+            <div class="screenshot-label">${esc(label)}</div>
+        </div>`;
     }).join('');
     grid.innerHTML = '';
     while (tmp.firstChild) grid.appendChild(tmp.firstChild);
-    // Делегированный обработчик
+
     grid.querySelectorAll('.screenshot-card').forEach(card => {
         card.onclick = () => openLightbox(card.getAttribute('data-url'));
     });
@@ -1499,81 +1635,73 @@ function renderPublicScreenshots() {
 function openLightbox(url) {
     const lb = document.createElement('div');
     lb.className = 'lightbox';
-    lb.innerHTML = `<img src="${escapeHtml(url)}" alt="">`;
+    lb.innerHTML = `<img src="${esc(url)}" alt="">`;
     document.body.appendChild(lb);
     setTimeout(() => lb.classList.add('active'), 10);
-    lb.onclick = () => {
-        lb.classList.remove('active');
-        setTimeout(() => lb.remove(), 300);
-    };
+    lb.onclick = () => { lb.classList.remove('active'); setTimeout(() => lb.remove(), 300); };
 }
 
-async function loadPublicNews(force = false) {
-    const timeline = $('news-timeline');
-    if (!force && isFresh('news') && cache.news.data) {
-        renderPublicNews();
-        return;
-    }
-    try {
-        const { data, error } = await supabaseClient
-            .from('news').select('*')
+async function loadPublicNews() {
+    await swr('news', async () => {
+        const { data, error } = await sb.from('news').select('*')
             .order('created_at', { ascending: false });
         if (error) throw error;
-        cache.news = { data: data || [], ts: Date.now() };
+        return data || [];
+    }, (data) => {
         cachedNews = data || [];
         renderPublicNews();
-    } catch (e) {
-        timeline.innerHTML = '<div class="admin-empty">Error</div>';
-    }
+    });
 }
 
 function renderPublicNews() {
     const timeline = $('news-timeline');
     const data = cache.news.data || [];
-    if (!data.length) {
-        timeline.innerHTML = '<div class="admin-empty">—</div>';
-        return;
-    }
+    if (!data.length) { timeline.innerHTML = '<div class="admin-empty">—</div>'; return; }
+
     const tmp = document.createElement('div');
-    tmp.innerHTML = data.map((item, i) => {
+    tmp.innerHTML = data.map(item => {
         const title = getLocalized(item, 'title');
         const content = getLocalized(item, 'content');
         const date = getLocalized(item, 'date_label');
-        return `
-            <div class="timeline-item" style="animation-delay:${i * 0.06}s">
-                <div class="timeline-dot"></div>
-                <div class="timeline-content">
-                    ${date ? `<div class="timeline-date">${escapeHtml(date)}</div>` : ''}
-                    <div class="timeline-title">${escapeHtml(title)}</div>
-                    <div class="timeline-text">${escapeHtml(content)}</div>
-                </div>
+        return `<div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+                ${date ? `<div class="timeline-date">${esc(date)}</div>` : ''}
+                <div class="timeline-title">${esc(title)}</div>
+                <div class="timeline-text">${esc(content)}</div>
             </div>
-        `;
+        </div>`;
     }).join('');
     timeline.innerHTML = '';
     while (tmp.firstChild) timeline.appendChild(tmp.firstChild);
 }
 
-// ==================== АДМИН-ПАНЕЛЬ ====================
+// ==================== АДМИН ====================
 async function showDevPanel() {
     if (!currentUser?.isAdmin) return;
     openModal('devModal');
+
+    // Показать вкладку аудита только владельцу
+    $('auditTabBtn').style.display = currentUser.isOwner ? '' : 'none';
+
+    // Активировать первую вкладку
     document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
     document.querySelectorAll('.admin-tab-content').forEach(c => c.classList.remove('active'));
     document.querySelector('.admin-tab[data-tab="news"]').classList.add('active');
     $('admin-news').classList.add('active');
-    await refreshAdminStats();
+
+    await refreshStats();
     await loadNewsAdmin();
 }
 
-async function refreshAdminStats() {
+async function refreshStats() {
     try {
         const [u, a, g, n, s] = await Promise.all([
-            supabaseClient.from('profiles').select('*', { count: 'exact', head: true }),
-            supabaseClient.from('user_roles').select('*', { count: 'exact', head: true }),
-            supabaseClient.from('games').select('*', { count: 'exact', head: true }),
-            supabaseClient.from('news').select('*', { count: 'exact', head: true }),
-            supabaseClient.from('screenshots').select('*', { count: 'exact', head: true }),
+            sb.from('profiles').select('*', { count: 'exact', head: true }),
+            sb.from('user_roles').select('*', { count: 'exact', head: true }),
+            sb.from('games').select('*', { count: 'exact', head: true }),
+            sb.from('news').select('*', { count: 'exact', head: true }),
+            sb.from('screenshots').select('*', { count: 'exact', head: true }),
         ]);
         $('stat-users').textContent = u.count ?? '–';
         $('stat-admins').textContent = a.count ?? '–';
@@ -1583,66 +1711,54 @@ async function refreshAdminStats() {
     } catch (e) { /* ignore */ }
 }
 
-// --- Табы ---
 document.querySelectorAll('.admin-tab').forEach(tab => {
     tab.addEventListener('click', async () => {
-        const name = tab.getAttribute('data-tab');
-        document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
-        document.querySelectorAll('.admin-tab-content').forEach(c => c.classList.remove('active'));
+        const n = tab.getAttribute('data-tab');
+        if (n === 'audit' && !currentUser?.isOwner) return;
+        document.querySelectorAll('.admin-tab').forEach(x => x.classList.remove('active'));
+        document.querySelectorAll('.admin-tab-content').forEach(x => x.classList.remove('active'));
         tab.classList.add('active');
-        $(`admin-${name}`).classList.add('active');
+        $(`admin-${n}`).classList.add('active');
 
-        if (name === 'news') await loadNewsAdmin();
-        if (name === 'games') await loadGamesAdmin();
-        if (name === 'screenshots') await loadScreenshotsAdmin();
-        if (name === 'users') await loadUsersAdmin();
-        if (name === 'settings') await loadSettingsAdmin();
+        if (n === 'news') await loadNewsAdmin();
+        if (n === 'games') await loadGamesAdmin();
+        if (n === 'screenshots') await loadScreenshotsAdmin();
+        if (n === 'users') await loadUsersAdmin();
+        if (n === 'settings') await loadSettingsAdmin();
+        if (n === 'audit') await loadAudit();
     });
 });
 
-// --- НОВОСТИ (админ) ---
+// --- NEWS ADMIN ---
 async function loadNewsAdmin() {
-    const list = $('newsList');
     try {
-        const { data, error } = await supabaseClient
-            .from('news').select('*').order('created_at', { ascending: false });
-        if (error) throw error;
+        const { data } = await sb.from('news').select('*').order('created_at', { ascending: false });
         cachedNews = data || [];
         renderNewsAdmin();
-    } catch (e) {
-        list.innerHTML = '<div class="admin-empty">Error</div>';
-    }
+    } catch (e) { $('newsList').innerHTML = '<div class="admin-empty">Error</div>'; }
 }
 
 function renderNewsAdmin() {
     const list = $('newsList');
     const term = ($('searchNews').value || '').toLowerCase();
     const items = cachedNews.filter(n =>
-        !term || (n.title || '').toLowerCase().includes(term) ||
-        (n.content || '').toLowerCase().includes(term));
-    if (!items.length) {
-        list.innerHTML = '<div class="admin-empty">—</div>';
-        return;
-    }
+        !term || (n.title || '').toLowerCase().includes(term) || (n.content || '').toLowerCase().includes(term));
+    if (!items.length) { list.innerHTML = '<div class="admin-empty">—</div>'; return; }
     list.innerHTML = items.map(n => `
         <div class="admin-item">
             <div class="admin-item-info">
-                <div class="admin-item-title">${escapeHtml(n.title)}</div>
-                <div class="admin-item-sub">${escapeHtml(n.date_label || '')}</div>
+                <div class="admin-item-title">${esc(n.title)}</div>
+                <div class="admin-item-sub">${esc(n.date_label || '')}</div>
             </div>
             <div class="admin-item-actions">
-                <button class="admin-icon-btn edit" data-action="edit-news" data-id="${n.id}"><i class="fas fa-pen"></i></button>
-                <button class="admin-icon-btn delete" data-action="delete-news" data-id="${n.id}"><i class="fas fa-trash"></i></button>
+                <button class="admin-icon-btn edit" data-act="edit-news" data-id="${n.id}"><i class="fas fa-pen"></i></button>
+                <button class="admin-icon-btn delete" data-act="del-news" data-id="${n.id}"><i class="fas fa-trash"></i></button>
             </div>
-        </div>
-    `).join('');
-
-    // Делегированные обработчики
-    list.querySelectorAll('[data-action]').forEach(btn => {
-        btn.onclick = () => {
-            const id = parseInt(btn.getAttribute('data-id'));
-            if (btn.getAttribute('data-action') === 'edit-news') editNews(id);
-            else deleteNews(id);
+        </div>`).join('');
+    list.querySelectorAll('[data-act]').forEach(b => {
+        b.onclick = () => {
+            const id = parseInt(b.getAttribute('data-id'));
+            b.getAttribute('data-act') === 'edit-news' ? editNews(id) : deleteNews(id);
         };
     });
 }
@@ -1652,15 +1768,10 @@ $('searchNews').addEventListener('input', debounce(() => renderNewsAdmin(), 150)
 $('addNewsBtn').onclick = () => {
     editingNewsId = null;
     $('newsForm').style.display = 'block';
-    ['newsTitle', 'newsTitleEn', 'newsDate', 'newsDateEn', 'newsContent', 'newsContentEn']
-        .forEach(id => $(id).value = '');
+    ['newsTitle','newsTitleEn','newsDate','newsDateEn','newsContent','newsContentEn'].forEach(id => $(id).value = '');
     $('saveNewsBtn').textContent = t('admin.save');
 };
-
-$('cancelNewsBtn').onclick = () => {
-    $('newsForm').style.display = 'none';
-    editingNewsId = null;
-};
+$('cancelNewsBtn').onclick = () => { $('newsForm').style.display = 'none'; editingNewsId = null; };
 
 $('saveNewsBtn').onclick = async () => {
     const title = $('newsTitle').value.trim();
@@ -1675,27 +1786,27 @@ $('saveNewsBtn').onclick = async () => {
         date_label_en: $('newsDateEn').value.trim() || null,
         updated_at: new Date().toISOString(),
     };
-
     try {
         if (editingNewsId) {
-            const { error } = await supabaseClient.from('news')
-                .update(payload).eq('id', editingNewsId);
+            const { error } = await sb.from('news').update(payload).eq('id', editingNewsId);
             if (error) throw error;
+            await sb.rpc('log_action', { p_action: 'update_news', p_details: { id: editingNewsId } });
         } else {
-            const { error } = await supabaseClient.from('news').insert(payload);
+            const { error } = await sb.from('news').insert(payload);
             if (error) throw error;
+            await sb.rpc('log_action', { p_action: 'create_news', p_details: { title } });
         }
         showToast(t('toast.saved'), 'success');
         $('newsForm').style.display = 'none';
         editingNewsId = null;
-        cache.news.ts = 0; // сброс кэша
+        invalidateCache('news');
         await loadNewsAdmin();
+        await refreshStats();
     } catch (e) { showToast(e.message || t('toast.error'), 'error'); }
 };
 
 function editNews(id) {
-    const n = cachedNews.find(x => x.id === id);
-    if (!n) return;
+    const n = cachedNews.find(x => x.id === id); if (!n) return;
     editingNewsId = id;
     $('newsForm').style.display = 'block';
     $('newsTitle').value = n.title || '';
@@ -1709,70 +1820,57 @@ function editNews(id) {
 async function deleteNews(id) {
     if (!confirm(t('toast.confirmDelete'))) return;
     try {
-        const { error } = await supabaseClient.from('news').delete().eq('id', id);
+        const { error } = await sb.from('news').delete().eq('id', id);
         if (error) throw error;
+        await sb.rpc('log_action', { p_action: 'delete_news', p_details: { id } });
         showToast(t('toast.deleted'), 'success');
-        cache.news.ts = 0;
+        invalidateCache('news');
         await loadNewsAdmin();
+        await refreshStats();
     } catch (e) { showToast(e.message, 'error'); }
 }
 
-// --- ИГРЫ (админ) ---
+// --- GAMES ADMIN ---
 async function loadGamesAdmin() {
-    const list = $('gamesList');
     try {
-        const { data, error } = await supabaseClient
-            .from('games').select('*')
+        const { data } = await sb.from('games').select('*')
             .order('sort_order', { ascending: true })
             .order('created_at', { ascending: true });
-        if (error) throw error;
         cachedGames = data || [];
         renderGamesAdmin();
-    } catch (e) {
-        list.innerHTML = '<div class="admin-empty">Error</div>';
-    }
+    } catch (e) { $('gamesList').innerHTML = '<div class="admin-empty">Error</div>'; }
 }
 
 function renderGamesAdmin() {
     const list = $('gamesList');
     const term = ($('searchGames').value || '').toLowerCase();
     const items = cachedGames.filter(g =>
-        !term || (g.title || '').toLowerCase().includes(term) ||
-        (g.genre || '').toLowerCase().includes(term));
-    if (!items.length) {
-        list.innerHTML = '<div class="admin-empty">—</div>';
-        return;
-    }
+        !term || (g.title || '').toLowerCase().includes(term) || (g.genre || '').toLowerCase().includes(term));
+    if (!items.length) { list.innerHTML = '<div class="admin-empty">—</div>'; return; }
     list.innerHTML = items.map(g => {
-        const hiddenClass = g.is_hidden ? ' hidden-item' : '';
         const badges = [];
         if (g.is_featured) badges.push('⭐');
         if (g.is_secret) badges.push('🔒');
         if (g.is_hidden) badges.push('<span class="badge-hidden">HIDDEN</span>');
-        return `
-            <div class="admin-item${hiddenClass}">
-                <div class="admin-item-info">
-                    <div class="admin-item-title">${escapeHtml(g.title)} ${badges.join(' ')}</div>
-                    <div class="admin-item-sub">${escapeHtml(g.genre || '')} · sort: ${g.sort_order || 0}</div>
-                </div>
-                <div class="admin-item-actions">
-                    <button class="admin-icon-btn wide" data-action="toggle-hidden" data-id="${g.id}">
-                        ${g.is_hidden ? '👁 Показать' : '🚫 Скрыть'}
-                    </button>
-                    <button class="admin-icon-btn edit" data-action="edit-game" data-id="${g.id}"><i class="fas fa-pen"></i></button>
-                    <button class="admin-icon-btn delete" data-action="delete-game" data-id="${g.id}"><i class="fas fa-trash"></i></button>
-                </div>
+        return `<div class="admin-item ${g.is_hidden ? 'hidden-item' : ''}">
+            <div class="admin-item-info">
+                <div class="admin-item-title">${esc(g.title)} ${badges.join(' ')}</div>
+                <div class="admin-item-sub">${esc(g.genre || '')} · sort:${g.sort_order || 0}</div>
             </div>
-        `;
+            <div class="admin-item-actions">
+                <button class="admin-icon-btn wide" data-act="toggle-hidden" data-id="${g.id}">${g.is_hidden ? '👁' : '🚫'}</button>
+                <button class="admin-icon-btn edit" data-act="edit-game" data-id="${g.id}"><i class="fas fa-pen"></i></button>
+                <button class="admin-icon-btn delete" data-act="del-game" data-id="${g.id}"><i class="fas fa-trash"></i></button>
+            </div>
+        </div>`;
     }).join('');
-
-    list.querySelectorAll('[data-action]').forEach(btn => {
-        btn.onclick = () => {
-            const id = parseInt(btn.getAttribute('data-id'));
-            const action = btn.getAttribute('data-action');
-            if (action === 'edit-game') editGame(id);
-            else if (action === 'delete-game') deleteGame(id);
-            else if (action === 'toggle-hidden') toggleGameHidden(id);
+    list.querySelectorAll('[data-act]').forEach(b => {
+        b.onclick = () => {
+            const id = parseInt(b.getAttribute('data-id'));
+            const act = b.getAttribute('data-act');
+            if (act === 'edit-game') editGame(id);
+            else if (act === 'del-game') deleteGame(id);
+            else toggleHidden(id);
         };
     });
 }
@@ -1782,32 +1880,23 @@ $('searchGames').addEventListener('input', debounce(() => renderGamesAdmin(), 15
 $('addGameBtn').onclick = () => {
     editingGameId = null;
     $('gameForm').style.display = 'block';
-    ['gameTitle', 'gameTitleEn', 'gameGenre', 'gameGenreEn', 'gameDesc', 'gameDescEn',
-     'gameFeatures', 'gameFeaturesEn', 'gameBadge', 'gameBadgeEn'].forEach(id => $(id).value = '');
+    ['gameTitle','gameTitleEn','gameGenre','gameGenreEn','gameDesc','gameDescEn',
+     'gameFeatures','gameFeaturesEn','gameBadge','gameBadgeEn'].forEach(id => $(id).value = '');
     $('gameIcon').value = 'fa-gamepad';
     $('gameSort').value = '0';
-    $('gameSecret').checked = false;
-    $('gameFeatured').checked = false;
-    $('gameHidden').checked = false;
-    $('saveGameBtn').textContent = t('admin.save');
+    ['gameSecret','gameFeatured','gameHidden'].forEach(id => $(id).checked = false);
 };
-
-$('cancelGameBtn').onclick = () => {
-    $('gameForm').style.display = 'none';
-    editingGameId = null;
-};
+$('cancelGameBtn').onclick = () => { $('gameForm').style.display = 'none'; editingGameId = null; };
 
 $('saveGameBtn').onclick = async () => {
     const title = $('gameTitle').value.trim();
     if (!title) { showToast(t('toast.fillFields'), 'error'); return; }
-
-    const splitFeatures = (s) => s.trim() ? s.split(',').map(x => x.trim()).filter(Boolean) : [];
-
+    const split = (s) => s.trim() ? s.split(',').map(x => x.trim()).filter(Boolean) : [];
     const payload = {
         title,
         genre: $('gameGenre').value.trim() || null,
         description: $('gameDesc').value.trim() || null,
-        features: splitFeatures($('gameFeatures').value),
+        features: split($('gameFeatures').value),
         badge: $('gameBadge').value.trim() || null,
         icon: $('gameIcon').value.trim() || 'fa-gamepad',
         sort_order: parseInt($('gameSort').value) || 0,
@@ -1818,29 +1907,29 @@ $('saveGameBtn').onclick = async () => {
         genre_en: $('gameGenreEn').value.trim() || null,
         description_en: $('gameDescEn').value.trim() || null,
         badge_en: $('gameBadgeEn').value.trim() || null,
-        features_en: splitFeatures($('gameFeaturesEn').value),
+        features_en: split($('gameFeaturesEn').value),
     };
-
     try {
         if (editingGameId) {
-            const { error } = await supabaseClient.from('games')
-                .update(payload).eq('id', editingGameId);
+            const { error } = await sb.from('games').update(payload).eq('id', editingGameId);
             if (error) throw error;
+            await sb.rpc('log_action', { p_action: 'update_game', p_details: { id: editingGameId, title } });
         } else {
-            const { error } = await supabaseClient.from('games').insert(payload);
+            const { error } = await sb.from('games').insert(payload);
             if (error) throw error;
+            await sb.rpc('log_action', { p_action: 'create_game', p_details: { title } });
         }
         showToast(t('toast.saved'), 'success');
         $('gameForm').style.display = 'none';
         editingGameId = null;
-        cache.games.ts = 0;
+        invalidateCache('games');
         await loadGamesAdmin();
+        await refreshStats();
     } catch (e) { showToast(e.message || t('toast.error'), 'error'); }
 };
 
 function editGame(id) {
-    const g = cachedGames.find(x => x.id === id);
-    if (!g) return;
+    const g = cachedGames.find(x => x.id === id); if (!g) return;
     editingGameId = id;
     $('gameForm').style.display = 'block';
     $('gameTitle').value = g.title || '';
@@ -1863,67 +1952,56 @@ function editGame(id) {
 async function deleteGame(id) {
     if (!confirm(t('toast.confirmDelete'))) return;
     try {
-        const { error } = await supabaseClient.from('games').delete().eq('id', id);
+        const { error } = await sb.from('games').delete().eq('id', id);
         if (error) throw error;
+        await sb.rpc('log_action', { p_action: 'delete_game', p_details: { id } });
         showToast(t('toast.deleted'), 'success');
-        cache.games.ts = 0;
+        invalidateCache('games');
         await loadGamesAdmin();
+        await refreshStats();
     } catch (e) { showToast(e.message, 'error'); }
 }
 
-async function toggleGameHidden(id) {
-    const g = cachedGames.find(x => x.id === id);
-    if (!g) return;
+async function toggleHidden(id) {
+    const g = cachedGames.find(x => x.id === id); if (!g) return;
     try {
-        const { error } = await supabaseClient.from('games')
-            .update({ is_hidden: !g.is_hidden }).eq('id', id);
+        const { error } = await sb.from('games').update({ is_hidden: !g.is_hidden }).eq('id', id);
         if (error) throw error;
+        await sb.rpc('log_action', { p_action: 'toggle_hidden_game', p_details: { id, hidden: !g.is_hidden } });
         showToast(t('toast.saved'), 'success');
-        cache.games.ts = 0;
+        invalidateCache('games');
         await loadGamesAdmin();
     } catch (e) { showToast(e.message, 'error'); }
 }
 
-// --- СКРИНШОТЫ (админ) ---
+// --- SCREENSHOTS ADMIN ---
 async function loadScreenshotsAdmin() {
-    const list = $('screenshotsList');
     try {
-        const { data, error } = await supabaseClient
-            .from('screenshots').select('*').order('created_at', { ascending: false });
-        if (error) throw error;
+        const { data } = await sb.from('screenshots').select('*').order('created_at', { ascending: false });
         cachedScreenshots = data || [];
-
-        // Селект игр
         const sel = $('ssGame');
-        const gamesForSelect = cachedGames.length ? cachedGames :
-            (await supabaseClient.from('games').select('id,title').order('sort_order')).data || [];
+        const games = cachedGames.length ? cachedGames :
+            (await sb.from('games').select('id,title').order('sort_order')).data || [];
         sel.innerHTML = '<option value="">—</option>' +
-            gamesForSelect.map(g => `<option value="${g.id}">${escapeHtml(g.title)}</option>`).join('');
+            games.map(g => `<option value="${g.id}">${esc(g.title)}</option>`).join('');
 
-        if (!data.length) {
-            list.innerHTML = '<div class="admin-empty">—</div>';
-            return;
-        }
-        list.innerHTML = data.map(s => `
+        if (!data?.length) { $('screenshotsList').innerHTML = '<div class="admin-empty">—</div>'; return; }
+        $('screenshotsList').innerHTML = data.map(s => `
             <div class="admin-item">
-                <img src="${escapeHtml(s.image_url)}" loading="lazy" decoding="async"
-                     style="width:56px;height:38px;object-fit:cover;border-radius:6px;flex-shrink:0;">
+                <img src="${esc(s.image_url)}" loading="lazy" decoding="async"
+                     style="width:52px;height:36px;object-fit:cover;border-radius:5px;flex-shrink:0;">
                 <div class="admin-item-info">
-                    <div class="admin-item-title">${escapeHtml(s.label || '')}</div>
-                    <div class="admin-item-sub" style="font-size:0.62rem;word-break:break-all;">${escapeHtml(s.image_url.substring(0, 50))}...</div>
+                    <div class="admin-item-title">${esc(s.label || '')}</div>
+                    <div class="admin-item-sub" style="word-break:break-all;">${esc(s.image_url.substring(0, 40))}...</div>
                 </div>
                 <div class="admin-item-actions">
-                    <button class="admin-icon-btn delete" data-action="delete-ss" data-id="${s.id}"><i class="fas fa-trash"></i></button>
+                    <button class="admin-icon-btn delete" data-act="del-ss" data-id="${s.id}"><i class="fas fa-trash"></i></button>
                 </div>
-            </div>
-        `).join('');
-
-        list.querySelectorAll('[data-action="delete-ss"]').forEach(btn => {
-            btn.onclick = () => deleteScreenshot(parseInt(btn.getAttribute('data-id')));
+            </div>`).join('');
+        $('screenshotsList').querySelectorAll('[data-act="del-ss"]').forEach(b => {
+            b.onclick = () => deleteScreenshot(parseInt(b.getAttribute('data-id')));
         });
-    } catch (e) {
-        list.innerHTML = '<div class="admin-empty">Error</div>';
-    }
+    } catch (e) { $('screenshotsList').innerHTML = '<div class="admin-empty">Error</div>'; }
 }
 
 $('saveSsBtn').onclick = async () => {
@@ -1932,7 +2010,6 @@ $('saveSsBtn').onclick = async () => {
     const labelEn = $('ssLabelEn').value.trim();
     let imageUrl = $('ssUrl').value.trim();
     const file = $('ssFile').files[0];
-
     if (!gameId) { showToast(t('toast.fillFields'), 'error'); return; }
     if (!imageUrl && !file) { showToast(t('toast.fillFields'), 'error'); return; }
 
@@ -1940,143 +2017,140 @@ $('saveSsBtn').onclick = async () => {
         if (file) {
             const ext = file.name.split('.').pop();
             const path = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-            const { error: upErr } = await supabaseClient.storage
-                .from('game-assets').upload(path, file);
+            const { error: upErr } = await sb.storage.from('game-assets').upload(path, file);
             if (upErr) throw upErr;
-            const { data: { publicUrl } } = supabaseClient.storage
-                .from('game-assets').getPublicUrl(path);
+            const { data: { publicUrl } } = sb.storage.from('game-assets').getPublicUrl(path);
             imageUrl = publicUrl;
         }
-
-        const { error } = await supabaseClient.from('screenshots').insert({
-            game_id: parseInt(gameId),
-            image_url: imageUrl,
-            label: label || null,
-            label_en: labelEn || null,
+        const { error } = await sb.from('screenshots').insert({
+            game_id: parseInt(gameId), image_url: imageUrl,
+            label: label || null, label_en: labelEn || null,
         });
         if (error) throw error;
-
+        await sb.rpc('log_action', { p_action: 'create_screenshot', p_details: { game_id: gameId } });
         showToast(t('toast.saved'), 'success');
-        $('ssUrl').value = ''; $('ssLabel').value = ''; $('ssLabelEn').value = '';
-        $('ssFile').value = '';
-        cache.screenshots.ts = 0;
+        $('ssUrl').value = ''; $('ssLabel').value = ''; $('ssLabelEn').value = ''; $('ssFile').value = '';
+        invalidateCache('screenshots');
         await loadScreenshotsAdmin();
+        await refreshStats();
     } catch (e) { showToast(e.message || t('toast.error'), 'error'); }
 };
 
 async function deleteScreenshot(id) {
     if (!confirm(t('toast.confirmDelete'))) return;
     try {
-        const { error } = await supabaseClient.from('screenshots').delete().eq('id', id);
+        const { error } = await sb.from('screenshots').delete().eq('id', id);
         if (error) throw error;
+        await sb.rpc('log_action', { p_action: 'delete_screenshot', p_details: { id } });
         showToast(t('toast.deleted'), 'success');
-        cache.screenshots.ts = 0;
+        invalidateCache('screenshots');
         await loadScreenshotsAdmin();
+        await refreshStats();
     } catch (e) { showToast(e.message, 'error'); }
 }
 
-// --- ПОЛЬЗОВАТЕЛИ (админ) ---
+// --- USERS ADMIN ---
 async function loadUsersAdmin() {
-    const list = $('usersList');
     try {
-        const { data: profiles, error: pErr } = await supabaseClient
-            .from('profiles').select('*').order('created_at', { ascending: false });
-        if (pErr) throw pErr;
-
-        const { data: roles } = await supabaseClient.from('user_roles').select('*');
+        const { data: profiles } = await sb.from('profiles').select('*')
+            .order('created_at', { ascending: false });
+        const { data: roles } = await sb.from('user_roles').select('*');
         const roleMap = new Map((roles || []).map(r => [r.user_id, r.role]));
 
         cachedUsers = (profiles || []).map(p => ({
-            ...p,
-            isAdmin: roleMap.get(p.id) === 'admin'
+            ...p, role: roleMap.get(p.id) || 'user'
         }));
         renderUsersAdmin();
-    } catch (e) {
-        list.innerHTML = '<div class="admin-empty">Error</div>';
-    }
+    } catch (e) { $('usersList').innerHTML = '<div class="admin-empty">Error</div>'; }
 }
 
 function renderUsersAdmin() {
     const list = $('usersList');
     const term = ($('searchUsers').value || '').toLowerCase();
     const items = cachedUsers.filter(u =>
-        !term || (u.username || '').toLowerCase().includes(term) ||
-        (u.email || '').toLowerCase().includes(term));
-    if (!items.length) {
-        list.innerHTML = '<div class="admin-empty">—</div>';
-        return;
-    }
+        !term || (u.username || '').toLowerCase().includes(term) || (u.email || '').toLowerCase().includes(term));
+    if (!items.length) { list.innerHTML = '<div class="admin-empty">—</div>'; return; }
+
     list.innerHTML = items.map(u => {
         const isSelf = currentUser && u.id === currentUser.id;
-        const classes = ['admin-user-item'];
-        if (u.is_banned) classes.push('banned');
+        const isOwner = u.role === 'owner';
+        const isAdmin = u.role === 'admin';
+        const isBanned = !!u.is_banned;
+        const cls = ['admin-user-item'];
+        if (isBanned) cls.push('banned');
+        if (isOwner) cls.push('owner-row');
+
         const badges = [];
-        if (u.isAdmin) badges.push('<span class="badge-admin">ADMIN</span>');
-        if (u.is_banned) badges.push('<span class="badge-banned">BANNED</span>');
-        return `
-            <div class="${classes.join(' ')}" data-user-id="${u.id}">
-                <div>
-                    <div class="admin-user-name">${escapeHtml(u.username)}${badges.join('')}</div>
-                    <div class="admin-user-email">${escapeHtml(u.email || '—')}</div>
-                    <div class="admin-user-meta">${u.created_at ? new Date(u.created_at).toLocaleDateString(currentLang) : ''}</div>
-                </div>
-                <div class="admin-user-actions">
-                    <button class="admin-icon-btn wide" data-action="rename-user" data-id="${u.id}" title="Rename">✏️</button>
-                    <button class="admin-icon-btn wide" data-action="promote" data-id="${u.id}" ${isSelf ? 'disabled' : ''}>
-                        ${u.isAdmin ? '✓ Admin' : '+ Admin'}
-                    </button>
-                    <button class="admin-icon-btn wide" data-action="ban" data-id="${u.id}" ${isSelf ? 'disabled' : ''}>
-                        ${u.is_banned ? 'Unban' : 'Ban'}
-                    </button>
+        if (isOwner) badges.push('<span class="badge-owner">👑 OWNER</span>');
+        else if (isAdmin) badges.push('<span class="badge-admin">ADMIN</span>');
+        if (isBanned) badges.push('<span class="badge-banned">BANNED</span>');
+
+        const av = u.avatar_url
+            ? `<img src="${esc(u.avatar_url)}" alt="">`
+            : ((u.display_name || u.username || '?')[0] || '?').toUpperCase();
+
+        // Кнопки — зависят от роли текущего пользователя
+        let actionsHtml = '';
+        if (isOwner && !currentUser.isOwner) {
+            actionsHtml = '<span style="color:#666;font-size:0.7rem;">—</span>';
+        } else {
+            const canRename = !isOwner || currentUser.isOwner;
+            const canPromote = currentUser.isOwner && !isOwner && !isSelf;
+            const canBan = !isOwner && !isSelf && (currentUser.isOwner || !isAdmin);
+
+            if (canRename) actionsHtml += `<button class="admin-icon-btn wide" data-act="rename" data-id="${u.id}" title="Rename">✏️</button>`;
+            if (canPromote) actionsHtml += `<button class="admin-icon-btn wide" data-act="promote" data-id="${u.id}">${isAdmin ? '− Admin' : '+ Admin'}</button>`;
+            if (canBan) actionsHtml += `<button class="admin-icon-btn wide" data-act="ban" data-id="${u.id}">${isBanned ? 'Unban' : 'Ban'}</button>`;
+        }
+
+        return `<div class="${cls.join(' ')}" data-user-id="${u.id}">
+            <div style="display:flex;align-items:center;gap:0.6rem;flex:1;min-width:0;">
+                <div class="admin-user-avatar">${av}</div>
+                <div style="flex:1;min-width:0;">
+                    <div class="admin-user-name">${esc(u.display_name || u.username)} ${badges.join('')}</div>
+                    <div class="admin-user-email">@${esc(u.username)} · ${esc(u.email || '—')}</div>
+                    <div class="admin-user-meta">${u.last_seen_at ? '🕐 ' + new Date(u.last_seen_at).toLocaleString(currentLang) : ''}</div>
                 </div>
             </div>
-        `;
+            <div class="admin-user-actions">${actionsHtml}</div>
+        </div>`;
     }).join('');
 
-    list.querySelectorAll('[data-action]').forEach(btn => {
-        btn.onclick = () => {
-            const id = btn.getAttribute('data-id');
-            const action = btn.getAttribute('data-action');
-            if (action === 'rename-user') startRenameUser(id);
-            else if (action === 'promote') toggleAdmin(id);
-            else if (action === 'ban') toggleBan(id);
+    list.querySelectorAll('[data-act]').forEach(b => {
+        b.onclick = () => {
+            const id = b.getAttribute('data-id');
+            const act = b.getAttribute('data-act');
+            if (act === 'rename') startRename(id);
+            else if (act === 'promote') togglePromote(id);
+            else if (act === 'ban') toggleBan(id);
         };
     });
 }
 
 $('searchUsers').addEventListener('input', debounce(() => renderUsersAdmin(), 150));
 
-function startRenameUser(userId) {
-    pendingRenameUserId = userId;
+function startRename(userId) {
+    const item = document.querySelector(`[data-user-id="${userId}"]`);
+    if (!item) return;
     const u = cachedUsers.find(x => x.id === userId);
     if (!u) return;
 
-    const item = document.querySelector(`[data-user-id="${userId}"]`);
-    if (!item) return;
-    const info = item.querySelector('.admin-user-name');
-    const parent = info.parentElement;
-    const originalHtml = parent.innerHTML;
-
-    parent.innerHTML = `
-        <input type="text" id="rename-${userId}" value="${escapeHtml(u.username)}"
-               style="width:100%;padding:0.4rem;font-size:0.8rem;border-radius:8px;background:rgba(0,0,0,0.8);border:1px solid rgba(255,0,51,0.4);color:#fff;">
-        <div style="margin-top:4px;display:flex;gap:4px;">
-            <button class="admin-icon-btn wide" style="background:rgba(0,255,136,0.15);color:#00ff88;border-color:rgba(0,255,136,0.3);" id="rename-save-${userId}">✓</button>
-            <button class="admin-icon-btn wide" style="background:rgba(255,255,255,0.1);" id="rename-cancel-${userId}">✕</button>
-        </div>
-    `;
-    document.getElementById(`rename-${userId}`).focus();
-    document.getElementById(`rename-cancel-${userId}`).onclick = () => {
-        parent.innerHTML = originalHtml;
-        renderUsersAdmin();
-    };
-    document.getElementById(`rename-save-${userId}`).onclick = async () => {
-        const newName = document.getElementById(`rename-${userId}`).value.trim();
+    const info = item.querySelector('.admin-user-name').parentElement;
+    const orig = info.innerHTML;
+    info.innerHTML = `
+        <input type="text" id="ren-${userId}" value="${esc(u.username)}"
+            style="width:100%;padding:0.35rem;font-size:0.78rem;border-radius:6px;background:rgba(0,0,0,0.8);border:1px solid rgba(255,0,51,0.4);color:#fff;">
+        <div style="margin-top:4px;display:flex;gap:3px;">
+            <button class="admin-icon-btn wide" style="background:rgba(0,255,136,0.15);color:#00ff88;border-color:rgba(0,255,136,0.3);" id="ren-s-${userId}">✓</button>
+            <button class="admin-icon-btn wide" id="ren-c-${userId}">✕</button>
+        </div>`;
+    $(`ren-${userId}`).focus();
+    $(`ren-c-${userId}`).onclick = () => { info.innerHTML = orig; renderUsersAdmin(); };
+    $(`ren-s-${userId}`).onclick = async () => {
+        const newName = $(`ren-${userId}`).value.trim();
         if (newName.length < 2) { showToast(t('toast.usernameTooShort'), 'error'); return; }
         try {
-            const { error } = await supabaseClient.rpc('admin_set_username', {
-                uid: userId, new_username: newName
-            });
+            const { error } = await sb.rpc('admin_set_username', { uid: userId, new_username: newName });
             if (error) throw error;
             showToast(t('toast.usernameUpdated'), 'success');
             await loadUsersAdmin();
@@ -2084,79 +2158,89 @@ function startRenameUser(userId) {
     };
 }
 
-async function toggleAdmin(userId) {
-    if (!currentUser?.isAdmin) return;
-    if (userId === currentUser.id) { showToast(t('toast.cannotSelf'), 'error'); return; }
-    const u = cachedUsers.find(x => x.id === userId);
-    if (!u) return;
+async function togglePromote(userId) {
+    const u = cachedUsers.find(x => x.id === userId); if (!u) return;
     try {
-        if (u.isAdmin) {
-            const { error } = await supabaseClient.from('user_roles').delete().eq('user_id', userId);
+        if (u.role === 'admin') {
+            const { error } = await sb.rpc('owner_demote_admin', { uid: userId });
             if (error) throw error;
         } else {
-            const { error } = await supabaseClient.from('user_roles')
-                .upsert({ user_id: userId, username: u.username, role: 'admin' });
+            const { error } = await sb.rpc('owner_promote_admin', { uid: userId });
             if (error) throw error;
         }
         showToast(t('toast.saved'), 'success');
         await loadUsersAdmin();
-        await refreshAdminStats();
-    } catch (e) { showToast(e.message, 'error'); }
+        await refreshStats();
+    } catch (e) { showToast(e.message || t('toast.error'), 'error'); }
 }
 
 async function toggleBan(userId) {
-    if (!currentUser?.isAdmin) return;
-    if (userId === currentUser.id) { showToast(t('toast.cannotSelf'), 'error'); return; }
-    const u = cachedUsers.find(x => x.id === userId);
-    if (!u) return;
+    const u = cachedUsers.find(x => x.id === userId); if (!u) return;
     try {
-        const { error } = await supabaseClient.rpc('admin_ban_user', {
-            uid: userId, banned: !u.is_banned
-        });
+        const { error } = await sb.rpc('admin_ban_user', { uid: userId, banned: !u.is_banned });
         if (error) throw error;
         showToast(u.is_banned ? t('toast.userUnbanned') : t('toast.userBanned'), 'success');
         await loadUsersAdmin();
-        await refreshAdminStats();
-    } catch (e) { showToast(e.message, 'error'); }
+        await refreshStats();
+    } catch (e) { showToast(e.message || t('toast.error'), 'error'); }
 }
 
-// --- НАСТРОЙКИ (админ) ---
+// --- SETTINGS ADMIN ---
 async function loadSettingsAdmin() {
-    await loadSettings(true);
-    $('setHeroTitle').value = getSetting('hero_title') || '';
+    await loadSettings();
+    $('setHeroTitle').value = cachedSettings.hero_title?.value || '';
     $('setHeroTitleEn').value = cachedSettings.hero_title?.value_en || '';
     $('setTagline').value = cachedSettings.hero_tagline?.value || '';
     $('setTaglineEn').value = cachedSettings.hero_tagline?.value_en || '';
 }
 
 $('saveSettingsBtn').onclick = async () => {
-    const updates = [
+    const ups = [
         { key: 'hero_title', value: $('setHeroTitle').value.trim(), value_en: $('setHeroTitleEn').value.trim() },
         { key: 'hero_tagline', value: $('setTagline').value.trim(), value_en: $('setTaglineEn').value.trim() },
     ];
     try {
-        for (const u of updates) {
+        for (const u of ups) {
             if (!u.value) continue;
-            const { error } = await supabaseClient.from('site_settings')
+            const { error } = await sb.from('site_settings')
                 .upsert({ ...u, updated_at: new Date().toISOString() });
             if (error) throw error;
         }
+        await sb.rpc('log_action', { p_action: 'update_settings', p_details: {} });
         showToast(t('toast.saved'), 'success');
-        cache.settings.ts = 0;
-        await loadSettings(true);
+        invalidateCache('settings');
+        await loadSettings();
     } catch (e) { showToast(e.message, 'error'); }
 };
 
-// ==================== ОБРАБОТЧИКИ ====================
-$('loginBtn').onclick = () => {
-    isLoginMode = true; applyTranslations(); toggleAuthFields(); openModal('authModal');
-};
-$('registerBtn').onclick = () => {
-    isLoginMode = false; applyTranslations(); toggleAuthFields(); openModal('authModal');
-};
-$('switchFormBtn').onclick = () => {
-    isLoginMode = !isLoginMode; applyTranslations(); toggleAuthFields();
-};
+// --- AUDIT (owner) ---
+async function loadAudit() {
+    if (!currentUser?.isOwner) return;
+    const list = $('auditList');
+    list.innerHTML = '<div class="admin-empty">Загрузка...</div>';
+    try {
+        const { data, error } = await sb.from('audit_log').select('*')
+            .order('created_at', { ascending: false }).limit(100);
+        if (error) throw error;
+        cachedAudit = data || [];
+        if (!data?.length) { list.innerHTML = '<div class="admin-empty">Пусто</div>'; return; }
+        list.innerHTML = data.map(a => `
+            <div class="audit-item">
+                <span class="audit-actor">${esc(a.actor_username || '—')}</span>
+                <span class="audit-action"> → ${esc(a.action)}</span>
+                <span class="audit-time"> · ${new Date(a.created_at).toLocaleString(currentLang)}</span>
+                ${a.details ? `<div class="audit-details">${esc(JSON.stringify(a.details))}</div>` : ''}
+            </div>
+        `).join('');
+    } catch (e) { list.innerHTML = '<div class="admin-empty">Error</div>'; }
+}
+
+$('refreshAuditBtn').onclick = loadAudit;
+
+// ==================== ОБРАБОТЧИКИ UI ====================
+$('loginBtn').onclick = () => { isLoginMode = true; applyTranslations(); toggleAuthFields(); openModal('authModal'); };
+$('registerBtn').onclick = () => { isLoginMode = false; applyTranslations(); toggleAuthFields(); openModal('authModal'); };
+$('switchFormBtn').onclick = () => { isLoginMode = !isLoginMode; applyTranslations(); toggleAuthFields(); };
 $('closeModalBtn').onclick = () => closeModal('authModal');
 $('closeProfileBtn').onclick = () => closeModal('profileModal');
 $('closeDevBtn').onclick = () => closeModal('devModal');
@@ -2164,8 +2248,8 @@ $('profileBtn').onclick = showProfile;
 $('devPanelBtn').onclick = showDevPanel;
 $('logoutBtn').onclick = logout;
 
-document.querySelectorAll('.nav-btn[data-page]').forEach(btn =>
-    btn.addEventListener('click', () => showPage(btn.getAttribute('data-page'))));
+document.querySelectorAll('.nav-btn[data-page]').forEach(b =>
+    b.addEventListener('click', () => showPage(b.getAttribute('data-page'))));
 
 $('termsLink').onclick = (e) => { e.preventDefault(); openModal('termsModal'); };
 $('closeTermsBtn').onclick = () => closeModal('termsModal');
@@ -2184,106 +2268,78 @@ $('authSubmitBtn').onclick = async () => {
     const loginVal = $('authLogin').value.trim();
     const emailVal = $('authEmail').value.trim();
     const passVal = $('authPassword').value.trim();
-    const errorDiv = $('authError');
-    const submitBtn = $('authSubmitBtn');
-    const termsChecked = $('termsCheckbox').checked;
+    const err = $('authError');
+    const btn = $('authSubmitBtn');
 
-    if (!loginVal || !passVal) { errorDiv.innerText = t('toast.fillFields'); return; }
-    if (passVal.length < 6) { errorDiv.innerText = t('toast.passTooShort'); return; }
+    if (!loginVal || !passVal) { err.innerText = t('toast.fillFields'); return; }
+    if (passVal.length < 6) { err.innerText = t('toast.passTooShort'); return; }
     if (!isLoginMode) {
-        if (!emailVal.includes('@')) { errorDiv.innerText = t('toast.invalidEmail'); return; }
-        if (!termsChecked) { errorDiv.innerText = t('toast.acceptTerms'); return; }
+        if (!emailVal.includes('@')) { err.innerText = t('toast.invalidEmail'); return; }
+        if (!$('termsCheckbox').checked) { err.innerText = t('toast.acceptTerms'); return; }
     }
 
-    submitBtn.disabled = true; errorDiv.innerText = '';
+    btn.disabled = true; err.innerText = '';
     try {
         const ok = isLoginMode
             ? await login(loginVal, passVal)
             : await register(loginVal, emailVal, passVal);
         if (ok) {
             closeModal('authModal');
-            ['authLogin', 'authEmail', 'authPassword'].forEach(id => $(id).value = '');
+            ['authLogin','authEmail','authPassword'].forEach(id => $(id).value = '');
             $('termsCheckbox').checked = false;
         }
-    } catch (err) {
-        errorDiv.innerText = err.message || 'Error';
-    } finally {
-        submitBtn.disabled = false;
-    }
-};
-
-// Смена логина (в профиле)
-$('changeUsernameBtn').onclick = async () => {
-    const newName = $('newUsernameInput').value.trim();
-    const err = $('changeUsernameError');
-    if (newName.length < 2) { err.innerText = t('toast.usernameTooShort'); return; }
-    err.innerText = '';
-    const btn = $('changeUsernameBtn'); btn.disabled = true;
-    try {
-        const { error } = await supabaseClient.rpc('set_my_username', { new_username: newName });
-        if (error) throw error;
-        currentUser.login = newName;
-        $('profileLogin').innerText = newName;
-        $('newUsernameInput').value = '';
-        updateUI();
-        showToast(t('toast.usernameUpdated'), 'success');
-    } catch (e) {
-        err.innerText = e.message || t('toast.error');
-    } finally { btn.disabled = false; }
-};
-
-// Смена пароля
-$('changePassBtn').onclick = async () => {
-    const newPass = $('newPasswordInput').value.trim();
-    const err = $('changePassError');
-    if (newPass.length < 6) { err.innerText = t('toast.passTooShort'); return; }
-    err.innerText = '';
-    const btn = $('changePassBtn'); btn.disabled = true;
-    try {
-        const ok = await updatePassword(newPass);
-        if (ok) $('newPasswordInput').value = '';
-    } catch (e) { err.innerText = e.message; }
+    } catch (e) { err.innerText = e.message || 'Error'; }
     finally { btn.disabled = false; }
 };
 
-// Язык
-document.querySelectorAll('.footer-lang-option').forEach(opt => {
-    opt.addEventListener('click', () => setLanguage(opt.getAttribute('data-lang')));
-});
+document.querySelectorAll('.footer-lang-option').forEach(o =>
+    o.addEventListener('click', () => setLanguage(o.getAttribute('data-lang'))));
 
 // Cookie
-const cookieConsent = $('cookieConsent');
-if (!localStorage.getItem('cookiesAccepted')) {
-    setTimeout(() => cookieConsent.classList.add('active'), 400);
-}
+const cookieEl = $('cookieConsent');
+if (!localStorage.getItem('cookiesAccepted')) setTimeout(() => cookieEl.classList.add('active'), 400);
 $('acceptCookies').onclick = () => {
     localStorage.setItem('cookiesAccepted', 'true');
-    cookieConsent.classList.remove('active');
+    cookieEl.classList.remove('active');
 };
 
-// Прелоадер
-window.addEventListener('load', () => {
-    const loader = $('loader');
-    if (loader) {
-        setTimeout(() => loader.classList.add('hide'), 500);
-        setTimeout(() => loader.remove(), 1000);
+// ESC закрывает модалки
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        document.querySelectorAll('.modal.active').forEach(m => m.classList.remove('active'));
     }
 });
 
-// ==================== ИНИЦИАЛИЗАЦИЯ ====================
-(async function init() {
+// ==================== СТАРТ ====================
+window.addEventListener('load', async () => {
+    // Supabase init
+    if (window.supabase && SUPABASE_URL) {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
+
     // Язык
     const lang = detectLanguage();
+    currentLang = lang;
     document.querySelectorAll('.footer-lang-option').forEach(o =>
         o.classList.toggle('active', o.getAttribute('data-lang') === lang));
-    currentLang = lang;
     applyTranslations();
 
-    await loadSettings();
-    await initAuth();
-    updateUI();
+    // Загружаем всё параллельно
+    await Promise.all([
+        loadSettings().catch(() => {}),
+        initAuth().catch(() => {}),
+    ]);
+
+    updateNavbar();
     await loadHomeGames();
-})();
+
+    // Скрыть прелоадер
+    const loader = $('loader');
+    if (loader) {
+        setTimeout(() => loader.classList.add('hide'), 400);
+        setTimeout(() => loader.remove(), 900);
+    }
+});
 </script>
 </body>
 </html>
