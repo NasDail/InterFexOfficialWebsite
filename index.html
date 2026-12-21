@@ -55,7 +55,7 @@
         .lightbox.active { display: flex; }
         .lightbox img { max-width: 92%; max-height: 92%; border: 3px solid #ff0033; border-radius: 16px; }
 
-        /* ===== ФОН (оптимизировано) ===== */
+        /* ===== ФОН ===== */
         .glow-bg {
             position: fixed; inset: 0; z-index: -2;
             background: radial-gradient(circle at 15% 20%, #0d0000, #000 70%);
@@ -256,11 +256,6 @@
         }
         .profile-row span:first-child { color: #999; }
         .profile-row span:last-child { color: #e0e0e0; font-weight: 600; }
-        .profile-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.4rem; }
-        .profile-actions button {
-            width: auto; padding: 0.5rem 1rem; font-size: 0.78rem;
-            margin: 0; flex: 1; min-width: 100px;
-        }
         .toggle-row {
             display: flex; justify-content: space-between; align-items: center;
             padding: 0.5rem 0; font-size: 0.82rem;
@@ -612,10 +607,12 @@
 
         /* ===== TERMS ===== */
         .terms-content {
-            text-align: left; font-size: 0.8rem; line-height: 1.55;
+            text-align: left; font-size: 0.82rem; line-height: 1.6;
             color: #bbb; max-height: 55vh; overflow-y: auto;
             padding-right: 0.5rem;
         }
+        .terms-content p { margin-bottom: 0.7rem; }
+        .terms-content strong { color: #ff0033; }
 
         /* ===== RESPONSIVE ===== */
         @media (max-width: 800px) {
@@ -702,13 +699,10 @@
     <!-- TERMS MODAL -->
     <div id="termsModal" class="modal">
         <div class="modal-content" style="max-width:620px;">
-            <h2><i class="fas fa-file-contract"></i> <span data-i18n="terms.title">УСЛОВИЯ</span></h2>
-            <div class="terms-content">
-                <p><strong>1.</strong> Используя сайт, вы соглашаетесь с условиями.</p>
-                <p><strong>2.</strong> Вы отвечаете за сохранность учётных данных.</p>
-                <p><strong>3.</strong> Данные не передаются третьим лицам, кроме Supabase.</p>
-                <p><strong>4.</strong> Контент принадлежит InterFex Games.</p>
-                <p><strong>5.</strong> Связь через соцсети.</p>
+            <h2><i class="fas fa-file-contract"></i> <span data-i18n="terms.title">ПРАВИЛА ПОЛЬЗОВАНИЯ</span></h2>
+            <div class="terms-content" id="terms-content">
+                <div class="skeleton" style="height:60px;margin-bottom:0.5rem;"></div>
+                <div class="skeleton" style="height:60px;margin-bottom:0.5rem;"></div>
             </div>
             <button id="closeTermsBtn" class="ghost" data-i18n="common.close">Закрыть</button>
         </div>
@@ -785,6 +779,7 @@
                 <div class="admin-stat"><div class="admin-stat-num" id="stat-games">–</div><div class="admin-stat-lbl" data-i18n="admin.statGames">ИГРЫ</div></div>
                 <div class="admin-stat"><div class="admin-stat-num" id="stat-news">–</div><div class="admin-stat-lbl" data-i18n="admin.statNews">НОВОСТИ</div></div>
                 <div class="admin-stat"><div class="admin-stat-num" id="stat-screens">–</div><div class="admin-stat-lbl" data-i18n="admin.statScreens">СКРИНЫ</div></div>
+                <div class="admin-stat"><div class="admin-stat-num" id="stat-terms">–</div><div class="admin-stat-lbl" data-i18n="admin.statTerms">ПРАВИЛА</div></div>
             </div>
 
             <div class="admin-tabs">
@@ -792,6 +787,7 @@
                 <button class="admin-tab" data-tab="games" data-i18n="admin.tabGames">🎮 Игры</button>
                 <button class="admin-tab" data-tab="screenshots" data-i18n="admin.tabScreens">🖼️ Скриншоты</button>
                 <button class="admin-tab" data-tab="users" data-i18n="admin.tabUsers">👥 Пользователи</button>
+                <button class="admin-tab" data-tab="terms" data-i18n="admin.tabTerms">📜 Правила</button>
                 <button class="admin-tab" data-tab="settings" data-i18n="admin.tabSettings">⚙️ Настройки</button>
                 <button class="admin-tab" data-tab="audit" id="auditTabBtn" style="display:none;" data-i18n="admin.tabAudit">📜 Аудит</button>
             </div>
@@ -856,6 +852,21 @@
             <div class="admin-tab-content" id="admin-users">
                 <input class="admin-search" id="searchUsers" placeholder="Поиск...">
                 <div id="usersList"></div>
+            </div>
+
+            <!-- TERMS -->
+            <div class="admin-tab-content" id="admin-terms">
+                <button class="admin-add-btn" id="addTermBtn" data-i18n="admin.addTerm">+ Раздел</button>
+                <div id="termForm" class="admin-form" style="display:none;">
+                    <input id="termTitleRu" placeholder="Заголовок (RU)">
+                    <input id="termTitleEn" placeholder="Title (EN)">
+                    <textarea id="termContentRu" placeholder="Содержание (RU)" rows="3"></textarea>
+                    <textarea id="termContentEn" placeholder="Content (EN)" rows="3"></textarea>
+                    <input id="termSort" type="number" placeholder="Порядок (0 = первый)" value="0">
+                    <button id="saveTermBtn" data-i18n="admin.save">Сохранить</button>
+                    <button id="cancelTermBtn" class="cancel-btn" data-i18n="admin.cancel">Отмена</button>
+                </div>
+                <div id="termsListAdmin" class="admin-list"></div>
             </div>
 
             <!-- SETTINGS -->
@@ -944,8 +955,8 @@ let sb = null;
 let currentUser = null;
 let isLoginMode = true;
 let currentLang = 'ru';
-let editingNewsId = null, editingGameId = null;
-let cachedGames = [], cachedNews = [], cachedScreenshots = [], cachedUsers = [], cachedSettings = {}, cachedAudit = [];
+let editingNewsId = null, editingGameId = null, editingTermId = null;
+let cachedGames = [], cachedNews = [], cachedScreenshots = [], cachedUsers = [], cachedSettings = {}, cachedAudit = [], cachedTerms = [];
 let profileData = {};
 let inFlight = new Map();
 
@@ -957,6 +968,7 @@ const cache = {
     news: { data: null, ts: 0 },
     screenshots: { data: null, ts: 0 },
     settings: { data: null, ts: 0 },
+    terms: { data: null, ts: 0 },
 };
 const TTL = 60000;
 
@@ -964,7 +976,7 @@ async function swr(key, fetcher, onData) {
     const c = cache[key];
     const fresh = c.data && (Date.now() - c.ts < TTL);
     if (fresh) { onData(c.data); return; }
-    if (c.data) onData(c.data); // stale — сразу отрисовать
+    if (c.data) onData(c.data);
     try {
         const data = await dedupe(key, fetcher);
         cache[key] = { data, ts: Date.now() };
@@ -1031,7 +1043,9 @@ const T = {
         'auth.termsPrefix': 'Я принимаю', 'auth.termsLink': 'условия',
         'auth.loginBtn': 'Войти', 'auth.registerBtn': 'Зарегистрироваться',
         'auth.switchToRegister': 'Нет аккаунта? Регистрация', 'auth.switchToLogin': 'Уже есть аккаунт? Вход',
-        'common.close': 'Закрыть', 'terms.title': 'УСЛОВИЯ',
+        'common.close': 'Закрыть',
+        'terms.title': 'ПРАВИЛА ПОЛЬЗОВАНИЯ',
+        'terms.empty': 'Правила пока не заполнены',
         'profile.title': 'ПРОФИЛЬ',
         'profile.editPublic': '📝 ПУБЛИЧНЫЙ ПРОФИЛЬ',
         'profile.displayName': 'Отображаемое имя',
@@ -1049,13 +1063,16 @@ const T = {
         'profile.deleteAccount': 'Удалить аккаунт',
         'admin.title': 'АДМИН-ПАНЕЛЬ',
         'admin.statUsers': 'ЮЗЕРЫ', 'admin.statAdmins': 'АДМИНЫ',
-        'admin.statGames': 'ИГРЫ', 'admin.statNews': 'НОВОСТИ', 'admin.statScreens': 'СКРИНЫ',
+        'admin.statGames': 'ИГРЫ', 'admin.statNews': 'НОВОСТИ',
+        'admin.statScreens': 'СКРИНЫ', 'admin.statTerms': 'ПРАВИЛА',
         'admin.tabNews': '📰 Новости', 'admin.tabGames': '🎮 Игры',
         'admin.tabScreens': '🖼️ Скриншоты', 'admin.tabUsers': '👥 Пользователи',
+        'admin.tabTerms': '📜 Правила',
         'admin.tabSettings': '⚙️ Настройки', 'admin.tabAudit': '📜 Аудит',
         'admin.search': 'Поиск...',
         'admin.addNews': '+ Новость', 'admin.addGame': '+ Игра',
         'admin.addScreenshot': 'Добавить скриншот',
+        'admin.addTerm': '+ Раздел',
         'admin.save': 'Сохранить', 'admin.cancel': 'Отмена',
         'admin.saveSettings': 'Сохранить',
         'toast.fillFields': 'Заполните все поля',
@@ -1081,6 +1098,7 @@ const T = {
         'toast.avatarUploaded': 'Аватар обновлён',
         'toast.accountDeleted': 'Аккаунт удалён',
         'toast.ownerOnly': 'Только для владельца',
+        'toast.termSaved': 'Раздел сохранён',
     },
     en: {
         'nav.home': 'HOME', 'nav.games': 'GAMES', 'nav.news': 'NEWS',
@@ -1100,7 +1118,9 @@ const T = {
         'auth.termsPrefix': 'I accept', 'auth.termsLink': 'terms',
         'auth.loginBtn': 'Login', 'auth.registerBtn': 'Register',
         'auth.switchToRegister': 'No account? Register', 'auth.switchToLogin': 'Already have account? Login',
-        'common.close': 'Close', 'terms.title': 'TERMS',
+        'common.close': 'Close',
+        'terms.title': 'TERMS OF USE',
+        'terms.empty': 'No terms yet',
         'profile.title': 'PROFILE',
         'profile.editPublic': '📝 PUBLIC PROFILE',
         'profile.displayName': 'Display name',
@@ -1118,13 +1138,16 @@ const T = {
         'profile.deleteAccount': 'Delete account',
         'admin.title': 'ADMIN PANEL',
         'admin.statUsers': 'USERS', 'admin.statAdmins': 'ADMINS',
-        'admin.statGames': 'GAMES', 'admin.statNews': 'NEWS', 'admin.statScreens': 'SCREENS',
+        'admin.statGames': 'GAMES', 'admin.statNews': 'NEWS',
+        'admin.statScreens': 'SCREENS', 'admin.statTerms': 'TERMS',
         'admin.tabNews': '📰 News', 'admin.tabGames': '🎮 Games',
         'admin.tabScreens': '🖼️ Screenshots', 'admin.tabUsers': '👥 Users',
+        'admin.tabTerms': '📜 Terms',
         'admin.tabSettings': '⚙️ Settings', 'admin.tabAudit': '📜 Audit',
         'admin.search': 'Search...',
         'admin.addNews': '+ News', 'admin.addGame': '+ Game',
         'admin.addScreenshot': 'Add screenshot',
+        'admin.addTerm': '+ Section',
         'admin.save': 'Save', 'admin.cancel': 'Cancel',
         'admin.saveSettings': 'Save',
         'toast.fillFields': 'Fill all fields',
@@ -1150,6 +1173,7 @@ const T = {
         'toast.avatarUploaded': 'Avatar updated',
         'toast.accountDeleted': 'Account deleted',
         'toast.ownerOnly': 'Owner only',
+        'toast.termSaved': 'Section saved',
     }
 };
 
@@ -1195,13 +1219,13 @@ function setLanguage(lang) {
         o.classList.toggle('active', o.getAttribute('data-lang') === lang));
     applyTranslations();
     applySettings();
-    // Перерисовать всё из кэша
     if (cache.games.data) {
         renderHomeGames();
         if ($('games-page').classList.contains('active')) renderPublicGames();
     }
     if (cache.news.data && $('news-page').classList.contains('active')) renderPublicNews();
     if (cache.screenshots.data && $('gallery-public').style.display !== 'none') renderPublicScreenshots();
+    if (cache.terms.data && $('termsModal').classList.contains('active')) renderTermsModal();
     if (currentUser) updateNavbar();
 }
 
@@ -1225,7 +1249,6 @@ async function initAuth() {
 }
 
 async function loadCurrentUser(user) {
-    // Проверка бана
     try {
         const { data: banned } = await sb.rpc('am_i_banned');
         if (banned) {
@@ -1235,7 +1258,6 @@ async function loadCurrentUser(user) {
         }
     } catch (e) { /* ignore */ }
 
-    // Профиль
     let profile = null;
     try {
         const { data } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
@@ -1243,7 +1265,6 @@ async function loadCurrentUser(user) {
     } catch (e) { /* ignore */ }
     profileData = profile || {};
 
-    // Роль
     let role = 'user';
     try {
         const { data } = await sb.from('user_roles').select('role').eq('user_id', user.id).maybeSingle();
@@ -1262,8 +1283,6 @@ async function loadCurrentUser(user) {
         registeredAt: user.created_at,
     };
     updateNavbar();
-
-    // Фоновое обновление last_seen
     idle(() => sb.rpc('touch_last_seen').catch(() => {}));
 }
 
@@ -1342,12 +1361,10 @@ function showProfile() {
     $('currentRegDate').textContent = currentUser.registeredAt
         ? new Date(currentUser.registeredAt).toLocaleDateString(currentLang) : '—';
 
-    // Аватар
     const av = $('profileAvatar');
     if (currentUser.avatarUrl) av.innerHTML = `<img src="${esc(currentUser.avatarUrl)}" alt="">`;
     else av.textContent = (name[0] || '?').toUpperCase();
 
-    // Формы
     $('editDisplayName').value = profileData.display_name || '';
     $('editBio').value = profileData.bio || '';
     $('newUsernameInput').value = '';
@@ -1356,16 +1373,13 @@ function showProfile() {
 
     ['changeUsernameError', 'changeEmailError', 'changePassError'].forEach(id => $(id).innerText = '');
 
-    // Тоглы
     $('toggleShowEmail').classList.toggle('active', !!profileData.show_email);
     $('toggleShowVisit').classList.toggle('active', profileData.show_last_visit !== false);
 
     openModal('profileModal');
 }
 
-function pickAvatar() {
-    $('avatarFile').click();
-}
+function pickAvatar() { $('avatarFile').click(); }
 
 $('avatarFile').addEventListener('change', async (e) => {
     const file = e.target.files[0];
@@ -1379,7 +1393,6 @@ $('avatarFile').addEventListener('change', async (e) => {
         if (upErr) throw upErr;
         const { data: { publicUrl } } = sb.storage.from('avatars').getPublicUrl(path);
 
-        // Обновить профиль
         await sb.from('profiles').update({ avatar_url: publicUrl }).eq('id', currentUser.id);
         currentUser.avatarUrl = publicUrl;
         profileData.avatar_url = publicUrl;
@@ -1461,7 +1474,6 @@ $('changePassBtn').onclick = async () => {
     } catch (e) { err.innerText = e.message || t('toast.error'); }
 };
 
-// Тоглы приватности (сохраняются при следующем нажатии saveProfileBtn)
 $('toggleShowEmail').onclick = () => $('toggleShowEmail').classList.toggle('active');
 $('toggleShowVisit').onclick = () => $('toggleShowVisit').classList.toggle('active');
 
@@ -1569,7 +1581,6 @@ function renderHomeGames() {
     const tmp = document.createElement('div');
     tmp.innerHTML = featured.map(g => renderGameCard(g, false)).join('');
     grid.innerHTML = '';
-    grid.appendChild(document.createDocumentFragment());
     while (tmp.firstChild) grid.appendChild(tmp.firstChild);
 }
 
@@ -1676,15 +1687,47 @@ function renderPublicNews() {
     while (tmp.firstChild) timeline.appendChild(tmp.firstChild);
 }
 
+// ==================== ПРАВИЛА (публичное отображение) ====================
+async function loadPublicTerms(force = false) {
+    if (!force && cache.terms.data) {
+        renderTermsModal();
+        return;
+    }
+    try {
+        const { data, error } = await sb.from('terms_sections')
+            .select('*')
+            .order('sort_order', { ascending: true })
+            .order('created_at', { ascending: true });
+        if (error) throw error;
+        cache.terms = { data: data || [], ts: Date.now() };
+        cachedTerms = data || [];
+        renderTermsModal();
+    } catch (e) {
+        $('terms-content').innerHTML = '<div class="admin-empty">Error</div>';
+    }
+}
+
+function renderTermsModal() {
+    const wrap = $('terms-content');
+    const data = cache.terms.data || [];
+    if (!data.length) {
+        wrap.innerHTML = `<div class="admin-empty">${t('terms.empty')}</div>`;
+        return;
+    }
+    wrap.innerHTML = data.map((s, i) => {
+        const title = getLocalized(s, 'title');
+        const content = getLocalized(s, 'content');
+        return `<p><strong>${i + 1}. ${esc(title)}.</strong> ${esc(content)}</p>`;
+    }).join('');
+}
+
 // ==================== АДМИН ====================
 async function showDevPanel() {
     if (!currentUser?.isAdmin) return;
     openModal('devModal');
 
-    // Показать вкладку аудита только владельцу
     $('auditTabBtn').style.display = currentUser.isOwner ? '' : 'none';
 
-    // Активировать первую вкладку
     document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
     document.querySelectorAll('.admin-tab-content').forEach(c => c.classList.remove('active'));
     document.querySelector('.admin-tab[data-tab="news"]').classList.add('active');
@@ -1696,18 +1739,20 @@ async function showDevPanel() {
 
 async function refreshStats() {
     try {
-        const [u, a, g, n, s] = await Promise.all([
+        const [u, a, g, n, s, tr] = await Promise.all([
             sb.from('profiles').select('*', { count: 'exact', head: true }),
             sb.from('user_roles').select('*', { count: 'exact', head: true }),
             sb.from('games').select('*', { count: 'exact', head: true }),
             sb.from('news').select('*', { count: 'exact', head: true }),
             sb.from('screenshots').select('*', { count: 'exact', head: true }),
+            sb.from('terms_sections').select('*', { count: 'exact', head: true }),
         ]);
         $('stat-users').textContent = u.count ?? '–';
         $('stat-admins').textContent = a.count ?? '–';
         $('stat-games').textContent = g.count ?? '–';
         $('stat-news').textContent = n.count ?? '–';
         $('stat-screens').textContent = s.count ?? '–';
+        $('stat-terms').textContent = tr.count ?? '–';
     } catch (e) { /* ignore */ }
 }
 
@@ -1725,6 +1770,7 @@ document.querySelectorAll('.admin-tab').forEach(tab => {
         if (n === 'screenshots') await loadScreenshotsAdmin();
         if (n === 'users') await loadUsersAdmin();
         if (n === 'settings') await loadSettingsAdmin();
+        if (n === 'terms') await loadTermsAdmin();
         if (n === 'audit') await loadAudit();
     });
 });
@@ -2089,7 +2135,6 @@ function renderUsersAdmin() {
             ? `<img src="${esc(u.avatar_url)}" alt="">`
             : ((u.display_name || u.username || '?')[0] || '?').toUpperCase();
 
-        // Кнопки — зависят от роли текущего пользователя
         let actionsHtml = '';
         if (isOwner && !currentUser.isOwner) {
             actionsHtml = '<span style="color:#666;font-size:0.7rem;">—</span>';
@@ -2185,6 +2230,118 @@ async function toggleBan(userId) {
     } catch (e) { showToast(e.message || t('toast.error'), 'error'); }
 }
 
+// --- TERMS ADMIN ---
+async function loadTermsAdmin() {
+    try {
+        const { data, error } = await sb.from('terms_sections')
+            .select('*')
+            .order('sort_order', { ascending: true })
+            .order('created_at', { ascending: true });
+        if (error) throw error;
+        cachedTerms = data || [];
+        renderTermsAdmin();
+    } catch (e) {
+        $('termsListAdmin').innerHTML = '<div class="admin-empty">Error</div>';
+    }
+}
+
+function renderTermsAdmin() {
+    const list = $('termsListAdmin');
+    if (!cachedTerms.length) {
+        list.innerHTML = `<div class="admin-empty">${t('terms.empty')}</div>`;
+        return;
+    }
+    list.innerHTML = cachedTerms.map((s, i) => `
+        <div class="admin-item">
+            <div class="admin-item-info">
+                <div class="admin-item-title">${i + 1}. ${esc(s.title)}</div>
+                <div class="admin-item-sub">${esc((s.content || '').substring(0, 60))}...</div>
+            </div>
+            <div class="admin-item-actions">
+                <button class="admin-icon-btn edit" data-act="edit-term" data-id="${s.id}"><i class="fas fa-pen"></i></button>
+                <button class="admin-icon-btn delete" data-act="del-term" data-id="${s.id}"><i class="fas fa-trash"></i></button>
+            </div>
+        </div>
+    `).join('');
+    list.querySelectorAll('[data-act]').forEach(b => {
+        b.onclick = () => {
+            const id = parseInt(b.getAttribute('data-id'));
+            b.getAttribute('data-act') === 'edit-term' ? editTerm(id) : deleteTerm(id);
+        };
+    });
+}
+
+$('addTermBtn').onclick = () => {
+    editingTermId = null;
+    $('termForm').style.display = 'block';
+    ['termTitleRu', 'termTitleEn', 'termContentRu', 'termContentEn'].forEach(id => $(id).value = '');
+    $('termSort').value = cachedTerms.length + 1;
+    $('saveTermBtn').textContent = t('admin.save');
+};
+$('cancelTermBtn').onclick = () => {
+    $('termForm').style.display = 'none';
+    editingTermId = null;
+};
+
+$('saveTermBtn').onclick = async () => {
+    const title = $('termTitleRu').value.trim();
+    const content = $('termContentRu').value.trim();
+    if (!title || !content) { showToast(t('toast.fillFields'), 'error'); return; }
+
+    const payload = {
+        sort_order: parseInt($('termSort').value) || 0,
+        title,
+        content,
+        title_en: $('termTitleEn').value.trim() || null,
+        content_en: $('termContentEn').value.trim() || null,
+        updated_at: new Date().toISOString(),
+    };
+
+    try {
+        if (editingTermId) {
+            const { error } = await sb.from('terms_sections').update(payload).eq('id', editingTermId);
+            if (error) throw error;
+            await sb.rpc('log_action', { p_action: 'update_terms', p_details: { id: editingTermId } });
+        } else {
+            const { error } = await sb.from('terms_sections').insert(payload);
+            if (error) throw error;
+            await sb.rpc('log_action', { p_action: 'create_terms', p_details: { title } });
+        }
+        showToast(t('toast.termSaved'), 'success');
+        $('termForm').style.display = 'none';
+        editingTermId = null;
+        invalidateCache('terms');
+        await loadTermsAdmin();
+        await refreshStats();
+    } catch (e) { showToast(e.message || t('toast.error'), 'error'); }
+};
+
+function editTerm(id) {
+    const s = cachedTerms.find(x => x.id === id);
+    if (!s) return;
+    editingTermId = id;
+    $('termForm').style.display = 'block';
+    $('termTitleRu').value = s.title || '';
+    $('termTitleEn').value = s.title_en || '';
+    $('termContentRu').value = s.content || '';
+    $('termContentEn').value = s.content_en || '';
+    $('termSort').value = s.sort_order || 0;
+    $('saveTermBtn').textContent = t('admin.save');
+}
+
+async function deleteTerm(id) {
+    if (!confirm(t('toast.confirmDelete'))) return;
+    try {
+        const { error } = await sb.from('terms_sections').delete().eq('id', id);
+        if (error) throw error;
+        await sb.rpc('log_action', { p_action: 'delete_terms', p_details: { id } });
+        showToast(t('toast.deleted'), 'success');
+        invalidateCache('terms');
+        await loadTermsAdmin();
+        await refreshStats();
+    } catch (e) { showToast(e.message, 'error'); }
+}
+
 // --- SETTINGS ADMIN ---
 async function loadSettingsAdmin() {
     await loadSettings();
@@ -2251,7 +2408,11 @@ $('logoutBtn').onclick = logout;
 document.querySelectorAll('.nav-btn[data-page]').forEach(b =>
     b.addEventListener('click', () => showPage(b.getAttribute('data-page'))));
 
-$('termsLink').onclick = (e) => { e.preventDefault(); openModal('termsModal'); };
+$('termsLink').onclick = async (e) => {
+    e.preventDefault();
+    openModal('termsModal');
+    await loadPublicTerms();
+};
 $('closeTermsBtn').onclick = () => closeModal('termsModal');
 
 function toggleAuthFields() {
@@ -2295,7 +2456,6 @@ $('authSubmitBtn').onclick = async () => {
 document.querySelectorAll('.footer-lang-option').forEach(o =>
     o.addEventListener('click', () => setLanguage(o.getAttribute('data-lang'))));
 
-// Cookie
 const cookieEl = $('cookieConsent');
 if (!localStorage.getItem('cookiesAccepted')) setTimeout(() => cookieEl.classList.add('active'), 400);
 $('acceptCookies').onclick = () => {
@@ -2303,7 +2463,6 @@ $('acceptCookies').onclick = () => {
     cookieEl.classList.remove('active');
 };
 
-// ESC закрывает модалки
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
         document.querySelectorAll('.modal.active').forEach(m => m.classList.remove('active'));
@@ -2312,28 +2471,25 @@ document.addEventListener('keydown', (e) => {
 
 // ==================== СТАРТ ====================
 window.addEventListener('load', async () => {
-    // Supabase init
     if (window.supabase && SUPABASE_URL) {
         sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     }
 
-    // Язык
     const lang = detectLanguage();
     currentLang = lang;
     document.querySelectorAll('.footer-lang-option').forEach(o =>
         o.classList.toggle('active', o.getAttribute('data-lang') === lang));
     applyTranslations();
 
-    // Загружаем всё параллельно
     await Promise.all([
         loadSettings().catch(() => {}),
+        loadPublicTerms().catch(() => {}),
         initAuth().catch(() => {}),
     ]);
 
     updateNavbar();
     await loadHomeGames();
 
-    // Скрыть прелоадер
     const loader = $('loader');
     if (loader) {
         setTimeout(() => loader.classList.add('hide'), 400);
